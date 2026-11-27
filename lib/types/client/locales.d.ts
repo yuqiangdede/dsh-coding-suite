@@ -70,6 +70,9 @@ export declare const zh: {
     readonly install: "。请先安装或启用。";
     readonly archifyMissing: "当前会话未找到 Archify。请按官方说明安装或启用，刷新会话后再点击。";
     readonly archifyInstallLink: "Archify 安装说明";
+    readonly archifyChoose: "选择 Archify 图型";
+    readonly archifyOther: "其他（默认）";
+    readonly archifyDiagramType: "请使用 Archify 的 `{type}` 图型。";
     readonly readFailed: "读取 Skill 失败：";
     readonly draftChanged: "草稿已变化，插入被拒绝；原内容未被覆盖。";
     readonly newButton: "新按钮";

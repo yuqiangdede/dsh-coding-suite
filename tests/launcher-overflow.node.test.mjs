@@ -84,8 +84,8 @@ function harness({ actions, layout, english = false, measured = false, rowWidth 
   }
   const group = id => nodes(render()).find(n => n.props?.['data-launcher-group'] === id)
   const buttons = id => nodes(group(id)).filter(n => n.type === 'button')
-  const actionButtons = id => buttons(id).filter(n => typeof n.props.title === 'string' && n.props['aria-expanded'] === undefined)
-  const overflow = id => buttons(id).find(n => typeof n.props['aria-expanded'] === 'boolean')
+  const actionButtons = id => buttons(id).filter(n => typeof n.props.title === 'string')
+  const overflow = id => buttons(id).find(n => typeof n.props['aria-expanded'] === 'boolean' && !n.props.title)
   return { render, flush, row, nodes, buttons, actionButtons, overflow, events, data }
 }
 
@@ -112,10 +112,22 @@ test('Archify appears in both groups and detects the current Skill on each click
   assert.equal(others[archifyIndex - 1]?.props.children, '绘图')
   h.events.length = 0
 
-  const click = async group => {
+  const options = () => h.nodes(h.render()).find(node => 'data-archify-diagram-types' in node.props)
+  const choices = () => h.nodes(options()).filter(node => node.type === 'button')
+  const click = async (group, label = '其他（默认）') => {
     archify(group).props.onClick()
+    assert.equal(archify(group).props['aria-expanded'], true)
+    choices().find(button => button.props.children === label).props.onClick()
     await new Promise(resolve => setImmediate(resolve))
   }
+  archify('common').props.onClick()
+  assert.deepEqual(choices().map(button => button.props.children), [
+    '其他（默认）', '架构图', '流程图', '时序图', '数据流图', '状态图',
+    '实体关系图', '类图', '树状图', '时间线', '耗时瀑布图',
+  ])
+  assert.deepEqual(h.events, [])
+  archify('common').props.onClick()
+  assert.equal(options(), undefined)
   const notice = () => h.nodes(h.render()).find(node => node.props?.role === 'alert')
   await click('common')
   assert.equal(h.nodes(notice()).find(node => node.type === 'a').props.href, 'https://github.com/tt-a1i/archify#installation-options')
@@ -134,6 +146,10 @@ test('Archify appears in both groups and detects the current Skill on each click
     ['insert', '/archify ' + DEFAULT_ACTIONS.find(action => action.id === 'archify').prompt + '\n\n'],
     ['persist'],
   ])
+  h.events.length = 0
+  await click('common', '时序图')
+  assert.match(h.events[0][1], /^\/archify [\s\S]*\x60sequence\x60/)
+  assert.deepEqual(h.events.map(([type]) => type), ['insert', 'persist'])
 })
 
 test('group visibility responds before saving and rolls back on rejection', async () => {

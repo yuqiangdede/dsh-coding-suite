@@ -7,6 +7,19 @@ import { LAUNCHER_GROUPS, actionsForGroup, defaultLauncherLayout, fittedActionCo
 import css from './Launcher.module.css'
 type Props = PropsRuntime<'conversation.input.dock'> & PropsLocale<'mattSkillLauncher'> & InjectFace<LauncherInjected>
 
+const ARCHIFY_DIAGRAM_TYPES = [
+  ['architecture', '架构图', 'Architecture'],
+  ['workflow', '流程图', 'Flowchart'],
+  ['sequence', '时序图', 'Sequence'],
+  ['dataflow', '数据流图', 'Data flow'],
+  ['lifecycle', '状态图', 'State'],
+  ['erd', '实体关系图', 'ER diagram'],
+  ['class', '类图', 'Class'],
+  ['tree', '树状图', 'Tree'],
+  ['timeline', '时间线', 'Timeline'],
+  ['waterfall', '耗时瀑布图', 'Timing waterfall'],
+] as const
+
 /** Attribute-safe selector value for a Chat node key. */
 function escapeSelectorValue(value: string): string {
   const escape = (globalThis as { CSS?: { escape?: (input: string) => string } }).CSS?.escape
@@ -84,6 +97,7 @@ export function Launcher({
   const [commonEdit, setCommonEdit] = useState<{ ids: string[], revision: number } | null>(null)
   const [diagnosticAction, setDiagnosticAction] = useState<CodingAction | null>(null)
   const [imageAction, setImageAction] = useState<CodingAction | null>(null)
+  const [archifyGroup, setArchifyGroup] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const [notice, setNotice] = useState<ReactNode>('')
   const rootRef = useRef<HTMLDivElement>(null)
@@ -310,12 +324,34 @@ export function Launcher({
     const preview = group.text?.replace(/\s+/g, ' ').trim() ?? ''
     return preview ? head + '\n' + (preview.length > 60 ? preview.slice(0, 59) + '…' : preview) : head
   }
-  const render = (a: CodingAction) => <button type="button" key={a.id} disabled={!available} className={visibleRecommendation?.ids.includes(a.id) ? css.recommended : css.action}
+  const isArchify = (action: CodingAction) => action.id === 'archify' && action.kind === 'skill' && action.skillId === 'archify'
+  const render = (a: CodingAction, group: string) => <button type="button" key={a.id} disabled={!available} className={visibleRecommendation?.ids.includes(a.id) ? css.recommended : css.action}
+    aria-expanded={isArchify(a) ? archifyGroup === group : undefined}
     title={a.description + '\n' + a.example + (visibleRecommendation?.ids.includes(a.id) ? '\n' + t('recommendationTooltip').replace('{reason}', t(visibleRecommendation.reason)) : '')} onClick={() => {
       if (a.id === 'add-logs' && a.kind === 'skill' && DIAGNOSTIC_MODES.some(mode => mode.skillId === a.skillId)) setDiagnosticAction(a)
       else if (a.id === 'product-image-prompt' && a.kind === 'skill' && a.skillId === a.id) setImageAction(current => current?.id === a.id ? null : a)
+      else if (isArchify(a)) {
+        setNotice('')
+        setArchifyGroup(current => current === group ? null : group)
+      }
       else void insert(a)
     }}>{displayLabel(a)}</button>
+  const renderArchifyOptions = (action: CodingAction) => {
+    const chooseType = (type?: typeof ARCHIFY_DIAGRAM_TYPES[number][0]) => {
+      setArchifyGroup(null)
+      const prompt = type
+        ? action.prompt + '\n\n' + t('archifyDiagramType').replace('{type}', type)
+        : action.prompt
+      void insert({ ...action, prompt })
+    }
+    return <div className={css.row} role="group" aria-label={t('archifyChoose')} data-archify-diagram-types>
+      <button type="button" className={css.action} disabled={!available} onClick={() => chooseType()}>{t('archifyOther')}</button>
+      {ARCHIFY_DIAGRAM_TYPES.map(([type, chinese, english]) =>
+        <button key={type} type="button" className={css.action} disabled={!available} onClick={() => chooseType(type)}>
+          {t('defaultLocale') === 'en' ? english : chinese}
+        </button>)}
+    </div>
+  }
   // Expansion is local presentation state, independent of saved membership and action availability.
   const renderGroupActions = (id: string, label: string, members: CodingAction[]) => {
     const fallback = 8
@@ -324,9 +360,11 @@ export function Launcher({
     const overflow = members.slice(limit)
     const hiddenRecommendation = !expanded && overflow.some(action => visibleRecommendation?.ids.includes(action.id))
     const toggleLabel = expanded ? t('collapse') : t('moreCount').replace('{count}', String(overflow.length))
-    return <div className={css.row} data-launcher-row={id}
+    const visibleMembers = expanded ? members : members.slice(0, limit)
+    const archifyAction = archifyGroup === id ? visibleMembers.find(isArchify) : undefined
+    return <><div className={css.row} data-launcher-row={id}
       ref={element => { groupRows.current[id] = element }}>
-      {(expanded ? members : members.slice(0, limit)).map(render)}
+      {visibleMembers.map(action => render(action, id))}
       {overflow.length > 0 && <button type="button" className={css.action} aria-expanded={expanded}
         aria-label={t('groupOverflowLabel').replace('{group}', label).replace('{action}', toggleLabel)}
         onClick={() => { setExpandedGroups(previous => ({ ...previous, [id]: !previous[id] })) }}>
@@ -340,7 +378,7 @@ export function Launcher({
           {t('moreCount').replace('{count}', String(members.length)) + ' •'}
         </button>
       </div>}
-    </div>
+    </div>{archifyAction && renderArchifyOptions(archifyAction)}</>
   }
   const renderImageOptions = () => imageAction && <div className={css.actionGroup} role="group" aria-label={t('imageOutputChoose')} data-image-output-modes>
     <div className={css.groupHeader}>{t('imageOutputChoose')}</div>
