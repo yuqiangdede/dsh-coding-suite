@@ -56,7 +56,7 @@ function harness({ actions, layout, english = false, measured = false, rowWidth 
     layoutEffects.length = 0
     const tree = Launcher({
       useActionForm: fn => fn({ status: 'ready', value: data.config, writable: data.writable, revision: data.revision }),
-      useInput: fn => fn({ phase: 'plain', draft: '', attachmentIds: [] }),
+      useInput: fn => fn({ phase: 'plain', draft: data.draft ?? '', attachmentIds: [] }),
       useConversation: fn => fn({ views: new Map([['chat', data.chat ?? { messages: data.messages }]]) }),
       useSession: fn => fn({ running: data.running }),
       useProjection: () => [],
@@ -65,7 +65,10 @@ function harness({ actions, layout, english = false, measured = false, rowWidth 
         insertText: text => { events.push(['insert', text]); return true },
         persistDraft: () => events.push(['persist']),
       },
-      fetchSkillNames: async () => skillNames ?? [...DEFAULT_ACTIONS.filter(a => a.kind === 'skill').map(a => a.skillId), ...DIAGNOSTIC_MODES.map(mode => mode.skillId)],
+      fetchSkillNames: async () => {
+        if (data.skillError) throw data.skillError
+        return skillNames ?? [...DEFAULT_ACTIONS.filter(a => a.kind === 'skill').map(a => a.skillId), ...DIAGNOSTIC_MODES.map(mode => mode.skillId)]
+      },
       checkProjectSetup: async () => ({ ready: true, missing: [] }),
       saveLayout: async (json, revision) => { events.push(['save', json, revision]); if (data.saveWait) await data.saveWait; if (data.saveOk) data.config.layoutJson = json; return data.saveOk },
       todoStaleMs: 90000, t: key => dictionary[key] ?? key,
@@ -91,6 +94,47 @@ const makeActions = count => Array.from({ length: count }, (_, i) => ({
   enabled: true, pinned: true, order: i, description: `Description ${i}`, example: '',
 }))
 const commonLayout = ids => ({ schemaVersion: 1, commonActionIds: ids, visibleGroups: { development: false, documents: false, others: false } })
+
+test('Archify appears in both groups and detects the current Skill on each click', async () => {
+  const skillNames = []
+  const h = harness({ skillNames })
+  h.data.writable = true
+  h.data.draft = '画出订单支付流程'
+  const open = group => h.overflow(group)?.props.onClick()
+  const archify = group => h.actionButtons(group).find(button => button.props.children === 'Archify')
+  open('common')
+  assert.ok(archify('common'))
+  h.nodes(h.render()).find(node => node.type === 'button' && node.props.title === zh.groupOthersHelp).props.onClick()
+  await new Promise(resolve => setImmediate(resolve))
+  open('others')
+  const others = h.actionButtons('others')
+  const archifyIndex = others.indexOf(others.find(button => button.props.children === 'Archify'))
+  assert.equal(others[archifyIndex - 1]?.props.children, '绘图')
+  h.events.length = 0
+
+  const click = async group => {
+    archify(group).props.onClick()
+    await new Promise(resolve => setImmediate(resolve))
+  }
+  const notice = () => h.nodes(h.render()).find(node => node.props?.role === 'alert')
+  await click('common')
+  assert.equal(h.nodes(notice()).find(node => node.type === 'a').props.href, 'https://github.com/tt-a1i/archify#installation-options')
+  assert.deepEqual(h.events, [])
+
+  h.data.skillError = new Error('catalog unavailable')
+  await click('others')
+  assert.match(notice().props.children, /catalog unavailable/)
+  assert.deepEqual(h.events, [])
+
+  delete h.data.skillError
+  skillNames.push('archify')
+  await click('others')
+  assert.equal(notice(), undefined)
+  assert.deepEqual(h.events, [
+    ['insert', '/archify ' + DEFAULT_ACTIONS.find(action => action.id === 'archify').prompt + '\n\n'],
+    ['persist'],
+  ])
+})
 
 test('group visibility responds before saving and rolls back on rejection', async () => {
   const h = harness()

@@ -15,11 +15,11 @@ export declare const LAUNCHER_GROUPS: readonly [{
 }, {
     readonly id: "others";
     readonly label: "groupOthers";
-    readonly actionIds: readonly ["research", "domain", "prototype", "retro", "handoff", "visual", "graphify-navigation", "graphify-refresh", "maintain-document-directory", "mermaid-draw", "image", "continue", "ask", "architecture", "refactor", "spring7-upgrade", "tdd", "remote-debug", "health-acceptance"];
+    readonly actionIds: readonly ["research", "domain", "prototype", "retro", "handoff", "visual", "graphify-navigation", "graphify-refresh", "maintain-document-directory", "mermaid-draw", "archify", "image", "continue", "ask", "architecture", "refactor", "spring7-upgrade", "tdd", "remote-debug", "health-acceptance"];
 }];
 export type OptionalGroupId = typeof LAUNCHER_GROUPS[number]['id'];
 export type GroupId = 'common' | OptionalGroupId;
-export declare const DEFAULT_COMMON_IDS: readonly ["bug", "add-logs", "analyze-logs", "discussion", "execute", "review", "review-fix", "compile", "commit", "continue", "remote-debug"];
+export declare const DEFAULT_COMMON_IDS: readonly ["bug", "add-logs", "analyze-logs", "discussion", "execute", "review", "review-fix", "compile", "commit", "continue", "remote-debug", "archify"];
 export interface LauncherLayout {
     schemaVersion: 1;
     visibleGroups: Record<GroupId, boolean>;

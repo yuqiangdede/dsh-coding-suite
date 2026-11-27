@@ -68,6 +68,8 @@ export declare const zh: {
     readonly start: "DSH Skill 必须位于消息最开头。请将光标移至开头后点击。";
     readonly missing: "当前会话缺少 Skill：";
     readonly install: "。请先安装或启用。";
+    readonly archifyMissing: "当前会话未找到 Archify。请按官方说明安装或启用，刷新会话后再点击。";
+    readonly archifyInstallLink: "Archify 安装说明";
     readonly readFailed: "读取 Skill 失败：";
     readonly draftChanged: "草稿已变化，插入被拒绝；原内容未被覆盖。";
     readonly newButton: "新按钮";

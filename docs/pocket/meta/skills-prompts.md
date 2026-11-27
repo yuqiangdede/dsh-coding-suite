@@ -279,6 +279,11 @@ node scripts/verify-client-bundle.mjs
 
 ## 8. 变更记录与复用模板
 
+### 2026-11-27 Archify 绘图按钮
+
+- `archify` 默认提示词由本项目编写，原始基线见本次新增的 [按钮预设](../../../src/client/actions.ts)。参考 tt-a1i/archify 维护者提供的 [DSH 调用说明](https://github.com/tt-a1i/archify/blob/d6b0f71f25a3337ed2fcd09c973cacf67be7baba/integrations/deepseek-harness/README.md)。本地提示词沿用本项目 MIT 许可，上游参考材料见 [Apache-2.0 许可](https://github.com/tt-a1i/archify/blob/d6b0f71f25a3337ed2fcd09c973cacf67be7baba/LICENSE)。
+- Archify 是外部运行时依赖。按钮查询 DSH 当前会话的 `archify` Skill 并插入调用指令，实际版本取决于当前会话加载的安装来源。项目未打包上游 Skill 或其资源。
+
 ### 2026-10-28：需求分析主干与产品研发技能接入
 
 状态：implemented；用户批准实施并补充要求以产品研发流水线为整个分组主干，从澄清推进到 UI 生图提示词。权威行为见[需求分析分组](../requirements/requirements-analysis-group.md)，变更 ID：`local-20261028-03`。

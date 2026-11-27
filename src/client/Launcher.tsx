@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import { DEFAULT_ACTIONS, DIAGNOSTIC_MODES, REQUIREMENTS_HTML_PROMPT, parseActions, actionErrorKey, presentDefaultActions, displayOrder, type CodingAction } from './actions.ts'
 import type { LauncherInjected } from './index.ts'
@@ -85,7 +85,7 @@ export function Launcher({
   const [diagnosticAction, setDiagnosticAction] = useState<CodingAction | null>(null)
   const [imageAction, setImageAction] = useState<CodingAction | null>(null)
   const [pending, setPending] = useState(false)
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState<ReactNode>('')
   const rootRef = useRef<HTMLDivElement>(null)
   const alive = useRef(true)
   const groupRows = useRef<Record<string, HTMLDivElement | null>>({})
@@ -261,7 +261,12 @@ export function Launcher({
       try {
         const names = await fetchSkillNames()
         if (!alive.current) return
-        if (!names.includes(skillId)) { setNotice(t('missing') + skillId + t('install')); return }
+        if (!names.includes(skillId)) {
+          setNotice(action.id === 'archify' && skillId === 'archify'
+            ? <>{t('archifyMissing')}{' '}<a href="https://github.com/tt-a1i/archify#installation-options" target="_blank" rel="noopener noreferrer">{t('archifyInstallLink')}</a></>
+            : t('missing') + skillId + t('install'))
+          return
+        }
         value = '/' + skillId + ' ' + value + (input.draft.length ? '\n\n' : '')
       } catch (error) { if (alive.current) setNotice(t('readFailed') + String(error)); return }
       finally { commandLock.current = false; if (alive.current) setPending(false) }
