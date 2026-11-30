@@ -1,20 +1,20 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { DEFAULT_ACTIONS, encodeActions, parseActions } from '../src/client/actions.ts'
+import { DEFAULT_ACTIONS, encodeActions, parseActions, missingDefaultActions, presentDefaultActions } from '../src/client/actions.ts'
 import { DEFAULT_COMMON_IDS, LAUNCHER_GROUPS, actionsForGroup, defaultLauncherLayout,
   fittedActionCount, parseLauncherLayout, exportLauncherConfiguration, importedLauncherLayout } from '../src/client/launcher-layout.ts'
 
-test('five group IDs, defaults, and ordered button references', () => {
+test('six group IDs, defaults, and ordered button references', () => {
   const layout = defaultLauncherLayout(DEFAULT_ACTIONS)
   assert.deepEqual(layout.commonActionIds, [...DEFAULT_COMMON_IDS])
   assert.deepEqual(Object.entries(layout.visibleGroups), [
-    ['common', true], ['requirements-analysis', true], ['development', true], ['documents', false], ['others', false],
+    ['common', true], ['requirements-analysis', true], ['requirements-management', true], ['development', true], ['documents', false], ['others', false],
   ])
-  assert.deepEqual(LAUNCHER_GROUPS.map(g => g.actionIds.length), [11, 19, 11, 12])
+  assert.deepEqual(LAUNCHER_GROUPS.map(g => g.actionIds.length), [11, 3, 12, 11, 20])
   assert.deepEqual(actionsForGroup('common', DEFAULT_ACTIONS, layout).map(a => a.id), [...DEFAULT_COMMON_IDS])
   assert.equal(actionsForGroup('documents', DEFAULT_ACTIONS, layout).length, 11)
   const others = actionsForGroup('others', DEFAULT_ACTIONS, layout).map(a => a.id)
-  assert.equal(others.length, 12)
+  assert.equal(others.length, 20)
   assert(!others.includes('initialize'))
   assert.deepEqual(others.slice(0, 3), ['research', 'domain', 'prototype'])
   const drawing = DEFAULT_ACTIONS.find(a => a.id === 'mermaid-draw')
@@ -24,6 +24,22 @@ test('five group IDs, defaults, and ordered button references', () => {
   assert.match(drawing.prompt, /Mermaid 代码块/)
   assert.match(drawing.prompt, /```mermaid/)
   assert.equal(actionsForGroup('common', DEFAULT_ACTIONS, layout)[0], DEFAULT_ACTIONS.find(a => a.id === 'bug'))
+})
+
+test('requirements management presets are added once without changing saved actions', () => {
+  const group = LAUNCHER_GROUPS.find(item => item.id === 'requirements-management')
+  const saved = DEFAULT_ACTIONS.filter(action => !group.actionIds.includes(action.id))
+  const oldActions = parseActions(encodeActions(saved))
+  assert.deepEqual(oldActions, saved)
+  const additions = presentDefaultActions(missingDefaultActions(oldActions), true)
+  assert.deepEqual(additions.map(action => action.id), [...group.actionIds])
+  assert.deepEqual(additions.map(action => action.label), ['Consolidate & Refine', 'Organize Requirements', 'Requirements Report'])
+  const filled = [...oldActions, ...additions]
+  assert.deepEqual(missingDefaultActions(filled), [])
+  assert.deepEqual(actionsForGroup(group.id, filled, defaultLauncherLayout(filled)), additions)
+  const invalid = defaultLauncherLayout(filled)
+  invalid.visibleGroups[group.id] = 'true'
+  assert.throws(() => parseLauncherLayout(JSON.stringify(invalid), filled))
 })
 
 test('fitted rows reserve the More button only when the remaining buttons do not fit', () => {
@@ -73,8 +89,8 @@ test('invalid saved layouts fail closed', () => {
 test('common visibility defaults on for old layouts and round trips explicit choices', () => {
   const old = { schemaVersion: 1, commonActionIds: ['bug'], visibleGroups: { development: false, documents: true, others: false } }
   const migrated = parseLauncherLayout(JSON.stringify(old), DEFAULT_ACTIONS)
-  assert.deepEqual(migrated.visibleGroups, { common: true, 'requirements-analysis': false, ...old.visibleGroups })
-  const hidden = { ...migrated, visibleGroups: { ...migrated.visibleGroups, common: false } }
+  assert.deepEqual(migrated.visibleGroups, { common: true, 'requirements-analysis': false, 'requirements-management': true, ...old.visibleGroups })
+  const hidden = { ...migrated, visibleGroups: { ...migrated.visibleGroups, common: false, 'requirements-management': false } }
   assert.deepEqual(parseLauncherLayout(JSON.stringify(hidden), DEFAULT_ACTIONS), hidden)
   assert.deepEqual(importedLauncherLayout(exportLauncherConfiguration(encodeActions(DEFAULT_ACTIONS), hidden), DEFAULT_ACTIONS, migrated), hidden)
   assert.throws(() => parseLauncherLayout(JSON.stringify({ ...old, visibleGroups: { ...old.visibleGroups, common: null } }), DEFAULT_ACTIONS))

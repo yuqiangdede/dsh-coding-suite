@@ -62,6 +62,9 @@ SSH 连接信息：{用户名、主机及端口，或 SSH 配置别名}
 
 /** Editable input hints for the default action drafts. */
 const ACTION_INPUT_HINTS: Readonly<Record<string, string>> = {
+  "requirements-consolidate": "本次资料来源、文件或目录、SVN/Git 提交范围，可附已有原始需求清单",
+  "requirements-organize": "原始需求、已有 OR/DR/DS 或需求台账，可附项目规范",
+  "requirements-report": "需求资料、汇报对象与所需格式",
   "requirements-next-step": "可选：需要判断的需求或上一轮内容，默认使用当前对话",
   "handover-log-guide": "业务流程或模块范围",
   "handover-requirement-summary": "SVN 日志路径、工作副本或 URL、修订范围",
@@ -121,6 +124,9 @@ const ACTION_INPUT_HINTS: Readonly<Record<string, string>> = {
 
 /** Initial editable actions supplied when no configuration is saved. */
 export const DEFAULT_ACTIONS: readonly CodingAction[] = ([
+  {"id":"requirements-consolidate","label":"汇总优化","kind":"skill","skillId":"requirements-consolidation","prompt":"根据我指定的资料汇总并优化需求，按独立证据去重计频，补充应用场景，给出推荐优先级及基线评估，保留人工确认结果，输出可追溯的原始需求清单。","enabled":true,"order":500,"description":"从指定资料归并需求、统计频次、补充场景并评估基线。","example":"合并两份客户反馈和本期 SVN 日志。"},
+  {"id":"requirements-organize","label":"需求整理","kind":"skill","skillId":"requirements-records","prompt":"基于我提供的需求资料和项目现行规范，整理或增量维护 OR、DR、DS 与需求台账。保留原编号、来源和已确认决策，列出缺口及拟议变更。","enabled":true,"order":501,"description":"按项目规范维护正式需求文档、台账及追溯关系。","example":"更新现有 OR 和台账，并核对关联的 DR、DS。"},
+  {"id":"requirements-report","label":"需求汇报","kind":"prompt","prompt":"使用我提供或指定的原始需求清单、OR/DR/DS、台账、历史评估或其他需求材料，整理面向项目管理沟通和决策的汇报。资料明确时直接使用；无资料时询问来源。按受众选择重点：领导看总体、重点、共性和高价值需求、基线建议、资源风险及决策项；客户看其提出的需求、确认状态、处理建议、计划范围、待确认事项及已确认交付安排；产品团队看跨项目共性、频次、能力缺口、标准基线、配置化、项目定制和版本建议；项目及研发团队看范围、优先级、已确认版本、依赖、风险和待确认项。受众不明时按项目管理口径并说明。优先给出管理结论，按资料选取分类统计、高频排行、高优先级需求、基线评估、定制项、版本建议、风险、待决策事项和后续动作。区分事实、建议和未知；注明来源和统计口径，有真实数据时可用表格或图表，不编造数量、工作量、计划或交付承诺。默认在会话输出；按要求交付 Markdown、提纲、HTML、Word 或 PPT，使用可用的对应工具，工具缺失时说明并交付可用版本。读写项目资料前遵循项目规则、文档布局和知识索引；汇报是派生产物，文件进入已登记任务工作区，不作为正式需求依据。","enabled":true,"order":502,"description":"按受众提炼需求概况、基线建议、风险与待决策事项。","example":"给产品团队写一页版本决策汇报。"},
   { id: 'requirements-next-step', label: '下一步', kind: 'prompt', prompt: '请根据当前对话中的需求目标、最近一轮回复、用户后续答复、已完成产物及有效阶段结论，判断需求流程下一步应该做什么。复用已确认决定，区分助手提出的建议与用户明确确认，不重复询问已回答的问题。优先检查上一轮是否仍有影响业务方向、页面内容、交互、状态或权限的具体待确认项；如果有，简要列出需要确认的原文要点及选项，给出推荐选择、理由和一段用户可直接复制修改的回复，等待用户决定。未获确认时不能代用户确认或推荐跳过该项。若无需确认，则只推荐一个最合适的需求按钮，只使用中文按钮名称，不附带英文技能标识，说明当前阶段、推荐理由及点击时应携带的已有材料。阶段顺序为澄清 → 分析 → 风险扫描 → 业务方案 → 边界审计 → 数据状态 → 异常检查 → 页面规格 → 一致性校验 → 生图；根据有效结果推进或回退，不机械按最后点击的按钮递增。信息不足以判断时只询问最少的关键缺口，不虚构已完成阶段或阶段检查通过。需求流程最终交付界面提示词或 HTML 页面，已完成时明确告知流程完成；接口样例、数据库结构、技术实现及立项书面确认不作为推进条件。阶段名称、检查结论、下一步建议和待确认说明均使用中文，英文专业术语转换为易懂的中文表达。输出保持简短，仅给出下一步建议或待确认内容，由用户回复或点击后续按钮。', enabled: true, order: 309, description: '根据当前需求对话判断该点击哪个阶段按钮，或先确认上一轮的哪些内容，并提供可直接回复的文字。', example: '例如：业务方案已完成，判断应先确认候选方案还是点击边界审计。' },
 
   { id: 'handover-log-guide', label: '排查资料', kind: 'skill', skillId: 'project-handover-log-guide', prompt: '请整理关键业务流程的问题排查交接指南，范围为{业务流程或模块范围}。', enabled: true, pinned: false, order: 354, description: '结合业务、页面、接口、数据、日志与环境证据，整理关键流程问题排查指南。', example: '例如：整理订单异常时从页面提示、订单状态、接口响应到日志关联的排查步骤。' },
@@ -192,6 +198,9 @@ export function missingDefaultActions(actions: readonly CodingAction[]): CodingA
 
 /** Translate presentation metadata for unsaved defaults only; persisted custom labels stay unchanged. */
 export const ENGLISH_DEFAULT_PRESENTATION: Readonly<Record<string, Pick<CodingAction, 'label' | 'description' | 'example'>>> = {
+  'requirements-consolidate': {"label":"Consolidate & Refine","description":"Merge scoped requirement sources, count independent occurrences, add scenarios and assess baseline fit.","example":"Merge feedback and scoped SVN history."},
+  'requirements-organize': {"label":"Organize Requirements","description":"Maintain formal requirements documents and registers with stable IDs and traceability.","example":"Update an existing OR and its linked register."},
+  'requirements-report': {"label":"Requirements Report","description":"Summarize decisions, risks and baseline recommendations for the intended audience.","example":"Draft a release decision brief for the product team."},
   'requirements-next-step': { label: 'Next Step', description: 'Use the current requirements conversation to recommend a stage button or identify pending decisions and draft a reply.', example: 'e.g. Decide whether to confirm the proposed solution or proceed to Boundary Audit.' },
   'handover-log-guide': { label: 'Troubleshooting Docs', description: 'Document investigation across business flows, UI, APIs, data, logs and environment', example: 'e.g. Trace an order issue from the UI and data state to API responses and logs.' },
   'handover-requirement-summary': { label: 'SVN Requirement Summary', description: 'Group SVN revisions into evidence-linked feature changes and fixes', example: 'e.g. Summarize modules and features from SVN r1200–r1350.' },

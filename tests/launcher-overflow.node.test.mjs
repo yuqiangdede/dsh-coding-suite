@@ -342,6 +342,36 @@ test('development group is renamed in both the launcher and settings dictionary'
   assert.ok(!h.nodes(h.render()).some(n => n.props?.children === '需求开发'))
 })
 
+test('requirements group switches describe design and management separately', () => {
+  for (const english of [false, true]) {
+    const h = harness({ english })
+    const title = label => h.nodes(h.render()).find(node =>
+      node.type === 'button' && [node.props.children].flat()[0] === label && 'aria-pressed' in node.props
+    ).props.title
+    assert.match(title(english ? 'Requirements Design' : '需求设计'), english ? /design pages.*HTML pages/ : /页面设计.*HTML 页面/)
+    assert.match(title(english ? 'Requirements Management' : '需求整理'), english ? /independently/ : /各功能均可独立使用/)
+  }
+})
+
+test('requirements management shows its tip and inserts each independent action in a fresh session', async () => {
+  const group = 'requirements-management'
+  const labels = ['汇总优化', '需求整理', '需求汇报']
+  const expected = ['requirements-consolidate', 'requirements-organize', 'requirements-report']
+  for (const [index, id] of expected.entries()) {
+    const h = harness()
+    assert.deepEqual(h.actionButtons(group).map(node => node.props.children), labels)
+    assert.equal(h.overflow(group), undefined)
+    const heading = h.nodes(h.render()).find(node => node.type === 'span' && node.props.children === '需求整理')
+    assert.match(heading.props.title, /各功能均可独立使用，无固定执行顺序/)
+    const action = DEFAULT_ACTIONS.find(item => item.id === id)
+    h.actionButtons(group)[index].props.onClick()
+    await new Promise(resolve => setImmediate(resolve))
+    const prefix = action.kind === 'skill' ? '/' + action.skillId + ' ' : action.prompt
+    assert.ok(h.events[0][1].startsWith(prefix))
+    assert.deepEqual(h.events.slice(1), [['persist']])
+  }
+})
+
 test('pipeline group renders eight then expands all configured stages and inserts correct drafts without sending', async () => {
   const h = harness()
   const expected = ['requirements-next-step', 'requirement-clarification', 'requirement-analysis', 'product-risk-gate', 'solution-design', 'product-module-gate', 'product-state-gate', 'product-exception-gate', 'product-prd-pages', 'product-consistency-gate', 'product-image-prompt']
@@ -477,7 +507,7 @@ test('common editor groups all enabled actions and synchronizes repeated members
   nodes().find(n => n.type === 'button' && n.props.children === '编辑常用').props.onClick()
   const group = id => nodes().find(n => n.props?.['data-common-editor-group'] === id)
   const labels = id => h.nodes(group(id)).filter(n => n.type === 'label').map(n => n.props.children[1])
-  assert.deepEqual(['requirements-analysis', 'development', 'documents', 'others'].map(id => group(id).props['aria-label']), ['需求', '开发', '文档', '其他'])
+  assert.deepEqual(['requirements-analysis', 'requirements-management', 'development', 'documents', 'others'].map(id => group(id).props['aria-label']), ['需求设计', '需求整理', '开发', '文档', '其他'])
   assert.ok(labels('requirements-analysis').includes('风险扫描'))
   assert.ok(labels('development').includes('健康验收'))
   assert.ok(labels('documents').includes('文档融合'))

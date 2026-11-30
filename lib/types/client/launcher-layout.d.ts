@@ -3,18 +3,27 @@ import type { CodingAction } from './actions.ts';
 export declare const LAUNCHER_GROUPS: readonly [{
     readonly id: "requirements-analysis";
     readonly label: "groupRequirementsAnalysis";
+    readonly help: "groupRequirementsHelp";
     readonly actionIds: readonly ["requirements-next-step", "requirement-clarification", "requirement-analysis", "product-risk-gate", "solution-design", "product-module-gate", "product-state-gate", "product-exception-gate", "product-prd-pages", "product-consistency-gate", "product-image-prompt"];
+}, {
+    readonly id: "requirements-management";
+    readonly label: "groupRequirementsManagement";
+    readonly help: "groupRequirementsManagementHelp";
+    readonly actionIds: readonly ["requirements-consolidate", "requirements-organize", "requirements-report"];
 }, {
     readonly id: "development";
     readonly label: "groupDevelopment";
+    readonly help: "groupDevelopmentHelp";
     readonly actionIds: readonly ["discussion", "spec", "execute", "review", "review-fix", "compile", "bug", "commit", "add-logs", "analyze-logs", "plan", "api-performance-optimization"];
 }, {
     readonly id: "documents";
     readonly label: "groupDocuments";
+    readonly help: "groupDocumentsHelp";
     readonly actionIds: readonly ["requirements", "overview", "outline", "database", "api-docs", "doc-supplement", "doc-merge", "docx", "xlsx", "handover-requirement-summary", "handover-log-guide"];
 }, {
     readonly id: "others";
     readonly label: "groupOthers";
+    readonly help: "groupOthersHelp";
     readonly actionIds: readonly ["research", "domain", "prototype", "retro", "handoff", "visual", "graphify-navigation", "graphify-refresh", "maintain-document-directory", "mermaid-draw", "archify", "image", "continue", "ask", "architecture", "refactor", "spring7-upgrade", "tdd", "remote-debug", "health-acceptance"];
 }];
 export type OptionalGroupId = typeof LAUNCHER_GROUPS[number]['id'];

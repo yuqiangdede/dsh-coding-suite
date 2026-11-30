@@ -7,24 +7,23 @@ import {
 
 describe('launcher business groups', () => {
   const actions = parseActions(undefined)
-  it('uses the five groups in fixed order, without copying action definitions', () => {
+  it('uses the six groups in fixed order, without copying action definitions', () => {
     const layout = defaultLauncherLayout(actions)
     expect(layout.commonActionIds).toEqual([...DEFAULT_COMMON_IDS])
-    expect(LAUNCHER_GROUPS.map(group => group.id)).toEqual(['requirements-analysis', 'development', 'documents', 'others'])
-    expect(LAUNCHER_GROUPS.map(group => group.actionIds.length)).toEqual([11, 19, 11, 12])
+    expect(LAUNCHER_GROUPS.map(group => group.id)).toEqual(['requirements-analysis', 'requirements-management', 'development', 'documents', 'others'])
+    expect(LAUNCHER_GROUPS.map(group => group.actionIds.length)).toEqual([11, 3, 12, 11, 20])
     expect(actionsForGroup('common', actions, layout).map(a => a.id)).toEqual([...DEFAULT_COMMON_IDS])
     expect(actionsForGroup('development', actions, layout).map(a => a.id)).toEqual([
       'discussion', 'spec', 'execute', 'review', 'review-fix', 'compile', 'bug', 'commit', 'add-logs', 'analyze-logs',
-      'ask', 'plan', 'architecture', 'api-performance-optimization', 'refactor', 'spring7-upgrade', 'tdd',
-      'remote-debug', 'health-acceptance',
+      'plan', 'api-performance-optimization',
     ])
     expect(actionsForGroup('documents', actions, layout)).toHaveLength(11)
-    expect(actionsForGroup('others', actions, layout)).toHaveLength(12)
+    expect(actionsForGroup('others', actions, layout)).toHaveLength(20)
     expect(actionsForGroup('common', actions, layout)[0]).toBe(actions.find(a => a.id === 'bug'))
   })
   it('defaults requirements and development to visible and preserves independent group switches', () => {
     const initial = parseLauncherLayout(undefined, actions)
-    expect(initial.visibleGroups).toEqual({ common: true, 'requirements-analysis': true, development: true, documents: false, others: false })
+    expect(initial.visibleGroups).toEqual({ common: true, 'requirements-analysis': true, 'requirements-management': true, development: true, documents: false, others: false })
     const changed = { ...initial, visibleGroups: { ...initial.visibleGroups, documents: true, development: false } }
     expect(parseLauncherLayout(JSON.stringify(changed), actions)).toEqual(changed)
     const legacy = { ...changed, visibleGroups: { ...changed.visibleGroups, bugfix: true } }

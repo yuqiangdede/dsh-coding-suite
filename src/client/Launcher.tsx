@@ -397,7 +397,7 @@ export function Launcher({
           onClick={() => { void toggleGroup('common') }}>
           {t('groupCommon')}{!layout.visibleGroups.common && groupHasRecommendation('common') ? ' •' : ''}
         </button>
-        {groups.map(group => <button key={group.id} type="button" title={t(({ 'requirements-analysis': 'groupRequirementsHelp', development: 'groupDevelopmentHelp', documents: 'groupDocumentsHelp', others: 'groupOthersHelp' } as const)[group.id])}
+        {groups.map(group => <button key={group.id} type="button" title={t(group.help)}
           className={layout.visibleGroups[group.id] ? css.groupToggleActive : css.groupToggle}
           aria-pressed={layout.visibleGroups[group.id]}
           disabled={layoutSaving || snapshot.status !== 'ready' || !snapshot.writable}
@@ -454,7 +454,7 @@ export function Launcher({
         </div>
       </div>}
       {!commonEdit && layout.visibleGroups.common && <div className={css.actionGroup} data-launcher-group="common">
-        <div className={css.groupHeader}><span>{t('groupCommon')}</span>
+        <div className={css.groupHeader}><span title={t('groupCommonHelp')}>{t('groupCommon')}</span>
           <button type="button" className={css.hideGroup} disabled={layoutSaving || !snapshot.writable}
             onClick={() => { void toggleGroup('common') }}>{t('hideGroup')}</button></div>
         {renderGroupActions('common', t('groupCommon'), commonActions)}
@@ -463,7 +463,7 @@ export function Launcher({
       {!commonEdit && groups.filter(group => layout.visibleGroups[group.id] && group.actions.length > 0).map(group =>
         <div className={css.actionGroup} key={group.id} data-launcher-group={group.id}>
           <div className={css.groupHeader}>
-            <span>{t(group.label)}</span>
+            <span title={t(group.help)}>{t(group.label)}</span>
             <button type="button" className={css.hideGroup} disabled={layoutSaving || !snapshot.writable}
               onClick={() => { void toggleGroup(group.id) }}>{t('hideGroup')}</button>
           </div>

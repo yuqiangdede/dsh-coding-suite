@@ -39,14 +39,14 @@ test('new group follows the full pipeline to image prompts while preserving exis
   assert(actionsForGroup('others', DEFAULT_ACTIONS, layout).includes(DEFAULT_ACTIONS.find(a => a.id === 'visual')))
   assert.equal(layout.visibleGroups[groupId], true)
   assert(!newIds.some(id => layout.commonActionIds.includes(id)))
-  assert.equal(zh.groupRequirementsAnalysis, '需求')
-  assert.equal(en.groupRequirementsAnalysis, 'Requirements')
+  assert.equal(zh.groupRequirementsAnalysis, '需求设计')
+  assert.equal(en.groupRequirementsAnalysis, 'Requirements Design')
 })
 
 test('old layout gains a hidden group; malformed existing and new fields still fail', () => {
   const old = { schemaVersion: 1, visibleGroups: { common: false, development: false, documents: true, others: false }, commonActionIds: ['custom'] }
   const parsed = parseLauncherLayout(JSON.stringify(old), DEFAULT_ACTIONS)
-  assert.deepEqual(parsed.visibleGroups, { ...old.visibleGroups, [groupId]: false })
+  assert.deepEqual(parsed.visibleGroups, { ...old.visibleGroups, [groupId]: false, 'requirements-management': true })
   assert.deepEqual(parsed.commonActionIds, old.commonActionIds)
   for (const value of [null, 0, 'true', [], {}]) {
     assert.throws(() => parseLauncherLayout(JSON.stringify({ ...old, visibleGroups: { ...old.visibleGroups, [groupId]: value } }), DEFAULT_ACTIONS))
