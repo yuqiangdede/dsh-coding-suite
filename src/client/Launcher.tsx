@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import { DEFAULT_ACTIONS, DIAGNOSTIC_MODES, REQUIREMENTS_HTML_PROMPT, parseActions, actionErrorKey, presentDefaultActions, displayOrder, type CodingAction } from './actions.ts'
 import type { LauncherInjected } from './index.ts'
-import { chatEntries, conversationHistory, recommend, withEvidence } from './contextual-actions.ts'
+import { chatEntries, createHistoryMatcher, conversationHistory, recommend, withEvidence } from './contextual-actions.ts'
 import { LAUNCHER_GROUPS, actionsForGroup, defaultLauncherLayout, fittedActionCount, parseLauncherLayout, type GroupId } from './launcher-layout.ts'
 import css from './Launcher.module.css'
 type Props = PropsRuntime<'conversation.input.dock'> & PropsLocale<'mattSkillLauncher'> & InjectFace<LauncherInjected>
@@ -57,12 +57,23 @@ function revealChatRow(row: HTMLElement, boundary: Element): void {
   if (folded.length > 0 && typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(apply))
   else apply()
 }
+// Presentation-only aliases for stored, unchanged legacy preset labels.
+function displayLabel(a: CodingAction): string {
+  if (a.id === 'review-fix' && a.label === '修复审核问题') return '修复'
+  if (a.id === 'bug' && a.label === 'Bug 排查') return 'Bug排查'
+  if (a.id === 'docx' && a.label === 'MD 转 Word') return 'MD转Word'
+  return a.label
+}
+
 export function Launcher({
   useInput, useConversation, useSession, useProjection, inputActions, useActionForm, fetchSkillNames,
   saveLayout, todoStaleMs, t,
 }: Props) {
   const snapshot = useActionForm(x => x)
-  const input = useInput(x => x)
+  const plainInput = useInput(x => x.phase === 'plain')
+  const hasDraft = useInput(x => x.draft.length > 0)
+  const draftStartsWithCommand = useInput(x => x.draft.startsWith('/'))
+  const hasAttachments = useInput(x => x.attachmentIds.length > 0)
   const chat = useConversation(x => x.views.get('chat'))
   const sessionRunning = useSession(x => x.running)
   const commandLock = useRef(false)
@@ -132,7 +143,8 @@ export function Launcher({
   // Buttons travel with their own prompt, so the request can be attributed by id
   // instead of guessing the stage from keywords inside that prompt.
   const entries = useMemo(() => sessionRunning ? [] : chatEntries(chat), [chat, sessionRunning])
-  const history = useMemo(() => conversationHistory(chat, actions), [chat, actions])
+  const matchHistory = useMemo(() => createHistoryMatcher(actions), [actions])
+  const history = useMemo(() => conversationHistory(chat, actions, matchHistory), [chat, actions, matchHistory])
   const latestReply = !sessionRunning && entries.at(-1)?.role === 'assistant' ? entries.at(-1)?.text : ''
   const initializeAction = DEFAULT_ACTIONS.find(action => action.id === 'initialize')!
   const recommendation = useMemo(() => recommend(entries, sessionRunning, enabledActions), [entries, sessionRunning, enabledActions])
@@ -140,36 +152,55 @@ export function Launcher({
     ? enabledActions.filter(action => recommendation.ids.includes(action.id))
     : []
   const visibleRecommendation = recommendedActions.length ? recommendation : null
-  const commonActions = actionsForGroup('common', enabledActions, layout)
-  const groups = LAUNCHER_GROUPS.map(group => ({
+  const commonActions = useMemo(() => actionsForGroup('common', enabledActions, layout), [enabledActions, layout])
+  const groups = useMemo(() => LAUNCHER_GROUPS.map(group => ({
     ...group,
     actions: actionsForGroup(group.id, enabledActions, layout),
-  }))
+  })), [enabledActions, layout])
   // Common-only presets and custom actions must remain editable even if they
   // do not belong to a business group in the launcher.
-  const groupedIds = new Set(groups.flatMap(group => group.actions.map(action => action.id)))
-  const editorGroups = groups.map(group => group.id === 'others'
-    ? { ...group, actions: [...group.actions, ...enabledActions.filter(action => !groupedIds.has(action.id))] }
-    : group)
+  const editingCommon = commonEdit !== null
+  const editorGroups = useMemo(() => {
+    if (!editingCommon) return []
+    const groupedIds = new Set(groups.flatMap(group => group.actions.map(action => action.id)))
+    return groups.map(group => group.id === 'others'
+      ? { ...group, actions: [...group.actions, ...enabledActions.filter(action => !groupedIds.has(action.id))] }
+      : group)
+  }, [editingCommon, groups, enabledActions])
   // Presentation-only sizing: fill each row with the buttons that actually fit
   // and collapse the rest into More. Membership, order and saved layout stay
   // untouched; a host without a measurable DOM keeps the fixed fallback.
   const measurable = typeof document !== 'undefined'
-  const measuredGroups = [
-    { id: 'common', actions: commonActions },
-    ...groups.filter(group => layout.visibleGroups[group.id] && group.actions.length > 0),
-  ]
-  const measurementKey = JSON.stringify([commonEdit !== null, layout.visibleGroups, measuredGroups.map(group => [group.id, group.actions.map(action => [action.id, action.label])]), t('moreCount')])
+  const moreCount = t('moreCount')
+  const measuredGroups = useMemo(() => {
+    if (!measurable || editingCommon) return []
+    const visibleGroups = [
+      ...(layout.visibleGroups.common ? [{ id: 'common', actions: commonActions }] : []),
+      ...groups.filter(group => layout.visibleGroups[group.id] && group.actions.length > 0),
+    ]
+    return visibleGroups.map(({ id, actions }) => ({
+      id,
+      count: actions.length,
+      probe: <div className={css.measureRow} data-launcher-measure={id} aria-hidden="true"
+        ref={element => { groupProbes.current[id] = element }}>
+        {actions.map(action => <button key={action.id} type="button" disabled tabIndex={-1} className={css.action}
+          data-launcher-measure-action>{displayLabel(action)}</button>)}
+        <button type="button" disabled tabIndex={-1} className={css.action} data-launcher-measure-more>
+          {moreCount.replace('{count}', String(actions.length)) + ' •'}
+        </button>
+      </div>,
+    }))
+  }, [measurable, editingCommon, layout, commonActions, groups, moreCount])
   useLayoutEffect(() => {
-    if (!measurable) return
-    const measure = () => {
+    if (measuredGroups.length === 0) return
+    const measure = (groups: typeof measuredGroups) => {
       const measured: Record<string, number> = {}
-      for (const group of measuredGroups) {
+      for (const group of groups) {
         const row = groupRows.current[group.id]
         const probe = groupProbes.current[group.id]
-        if (!row || !probe || group.actions.length === 0) continue
+        if (!row || !probe || group.count === 0) continue
         const buttons = Array.from(probe.querySelectorAll<HTMLElement>('[data-launcher-measure-action]'))
-        if (buttons.length !== group.actions.length) continue
+        if (buttons.length !== group.count) continue
         const more = probe.querySelector<HTMLElement>('[data-launcher-measure-more]')
         // A hidden or not-yet-laid-out dock keeps the fallback budget.
         const rowWidth = row.getBoundingClientRect().width
@@ -184,7 +215,7 @@ export function Launcher({
           gap,
           more?.getBoundingClientRect().width ?? 0,
         )
-        measured[group.id] = fitted >= group.actions.length ? group.actions.length : Math.max(1, fitted)
+        measured[group.id] = fitted >= group.count ? group.count : Math.max(1, fitted)
       }
       // Avoid scheduling a synchronous layout update when measurement is stable.
       // React can hit its nested-update limit even when an updater returns the
@@ -194,22 +225,42 @@ export function Launcher({
         setGroupLimits(groupLimitsRef.current)
       }
     }
-    measure()
+    measure(measuredGroups)
     if (typeof ResizeObserver === 'undefined') return
     let frame: number | undefined
-    const observer = new ResizeObserver(() => {
-      if (typeof requestAnimationFrame !== 'function') { measure(); return }
-      if (frame !== undefined) return
-      frame = requestAnimationFrame(() => { frame = undefined; measure() })
+    const targets = new Map<Element, { group: typeof measuredGroups[number], row: boolean, width?: number }>()
+    for (const group of measuredGroups) {
+      const row = groupRows.current[group.id]
+      const probe = groupProbes.current[group.id]
+      if (row) targets.set(row, { group, row: true })
+      if (probe) targets.set(probe, { group, row: false })
+    }
+    const dirtyGroups = new Set<typeof measuredGroups[number]>()
+    const flush = () => {
+      frame = undefined
+      const groups = [...dirtyGroups]
+      dirtyGroups.clear()
+      measure(groups)
+    }
+    const observer = new ResizeObserver(entries => {
+      for (const { target, contentRect } of entries) {
+        const measurement = targets.get(target)
+        if (!measurement) continue
+        // Only width affects row fit. Probe notifications also cover font changes.
+        if (measurement.row && measurement.width === contentRect.width) continue
+        measurement.width = contentRect.width
+        dirtyGroups.add(measurement.group)
+      }
+      if (dirtyGroups.size === 0 || frame !== undefined) return
+      if (typeof requestAnimationFrame !== 'function') { flush(); return }
+      frame = requestAnimationFrame(flush)
     })
-    for (const row of Object.values(groupRows.current)) if (row) observer.observe(row)
-    // Font or label changes resize the probe before the row itself changes.
-    for (const probe of Object.values(groupProbes.current)) if (probe) observer.observe(probe)
+    for (const target of targets.keys()) observer.observe(target)
     return () => {
       observer.disconnect()
       if (frame !== undefined) cancelAnimationFrame(frame)
     }
-  }, [measurable, measurementKey])
+  }, [measuredGroups])
   const hasActions = enabledActions.length > 0
   const groupHasRecommendation = (id: GroupId) =>
     (id === 'common' ? commonActions : groups.find(group => group.id === id)?.actions ?? []).some(action => visibleRecommendation?.ids.includes(action.id))
@@ -243,11 +294,11 @@ export function Launcher({
     } catch (error) { if (alive.current) setNotice(t('unsaved') + explain(error)) }
     finally { if (alive.current) setLayoutSaving(false) }
   }
-  const available = input.phase === 'plain' && !pending && snapshot.status === 'ready'
+  const available = plainInput && !pending && snapshot.status === 'ready'
   // Fixed conversation utility, not a coding Skill: allow it before initialization.
   // Never submit existing draft text or attachments as an accidental approval.
   const confirmReady = available && !commandLock.current && latestReply.trim().length > 0
-    && entries.at(-1)?.failed !== true && input.draft.length === 0 && input.attachmentIds.length === 0
+    && entries.at(-1)?.failed !== true && !hasDraft && !hasAttachments
   const confirmPrevious = () => {
     if (!confirmReady || commandLock.current) return
     const span = inputActions.captureInsertion()
@@ -262,7 +313,7 @@ export function Launcher({
     setNotice('')
     const span = inputActions.captureInsertion()
     if (span.start !== span.end) { setNotice(t('selection')); return }
-    if (action.kind === 'skill' && (span.start !== 0 || input.draft.startsWith('/'))) {
+    if (action.kind === 'skill' && (span.start !== 0 || draftStartsWithCommand)) {
       setNotice(t('start')); return
     }
     const requirementButtons = actionsForGroup('requirements-analysis', enabledActions, layout)
@@ -281,33 +332,30 @@ export function Launcher({
             : t('missing') + skillId + t('install'))
           return
         }
-        value = '/' + skillId + ' ' + value + (input.draft.length ? '\n\n' : '')
+        value = '/' + skillId + ' ' + value + (hasDraft ? '\n\n' : '')
       } catch (error) { if (alive.current) setNotice(t('readFailed') + String(error)); return }
       finally { commandLock.current = false; if (alive.current) setPending(false) }
-    } else if (input.draft.length) value = '\n\n' + value
+    } else if (hasDraft) value = '\n\n' + value
     if (!alive.current) return
     if (!inputActions.insertText(value, span)) { setNotice(t('draftChanged')); return }
     inputActions.persistDraft()
   }
-  // Presentation-only aliases for stored, unchanged legacy preset labels.
-  const displayLabel = (a: CodingAction): string => {
-    if (a.id === 'review-fix' && a.label === '修复审核问题') return '修复'
-    if (a.id === 'bug' && a.label === 'Bug 排查') return 'Bug排查'
-    if (a.id === 'docx' && a.label === 'MD 转 Word') return 'MD转Word'
-    return a.label
-  }
-  const historyGroups: { label: string; count: number; key?: string; text?: string }[] = []
-  for (const entry of history) {
-    const label = entry.id ? displayLabel(actions.find(action => action.id === entry.id)!) : entry.command ? '/' + entry.command : t('historyCustom')
-    const previous = historyGroups[historyGroups.length - 1]
-    if (previous?.label === label) {
-      previous.count++
-      // A grouped chip addresses its newest message, which is the one in view first.
-      previous.key = entry.key
-      previous.text = entry.text
-    } else historyGroups.push({ label, count: 1, key: entry.key, text: entry.text })
-  }
-  historyGroups.reverse()
+  const historyCustom = t('historyCustom')
+  const historyGroups = useMemo(() => {
+    const labels = new Map(actions.map(action => [action.id, displayLabel(action)]))
+    const result: { label: string; count: number; key?: string; text?: string }[] = []
+    for (const entry of history) {
+      const label = entry.id ? labels.get(entry.id)! : entry.command ? '/' + entry.command : historyCustom
+      const previous = result.at(-1)
+      if (previous?.label === label) {
+        previous.count++
+        // A grouped chip addresses its newest message.
+        previous.key = entry.key
+        previous.text = entry.text
+      } else result.push({ label, count: 1, key: entry.key, text: entry.text })
+    }
+    return result.reverse()
+  }, [history, actions, historyCustom])
   // A recognized label only explains the request: locating it is a read-only jump
   // to the mounted Chat row, never a replay, an edit or a resend.
   const locateHistory = (group: { key?: string }) => {
@@ -370,14 +418,7 @@ export function Launcher({
         onClick={() => { setExpandedGroups(previous => ({ ...previous, [id]: !previous[id] })) }}>
         {toggleLabel + (hiddenRecommendation ? ' •' : '')}
       </button>}
-      {measurable && <div className={css.measureRow} data-launcher-measure={id} aria-hidden="true"
-        ref={element => { groupProbes.current[id] = element }}>
-        {members.map(action => <button key={action.id} type="button" disabled tabIndex={-1} className={css.action}
-          data-launcher-measure-action>{displayLabel(action)}</button>)}
-        <button type="button" disabled tabIndex={-1} className={css.action} data-launcher-measure-more>
-          {t('moreCount').replace('{count}', String(members.length)) + ' •'}
-        </button>
-      </div>}
+      {measuredGroups.find(group => group.id === id)?.probe}
     </div>{archifyAction && renderArchifyOptions(archifyAction)}</>
   }
   const renderImageOptions = () => imageAction && <div className={css.actionGroup} role="group" aria-label={t('imageOutputChoose')} data-image-output-modes>

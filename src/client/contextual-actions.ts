@@ -188,29 +188,60 @@ function legacyUserMessages(values: readonly unknown[]): HistoryMessage[] {
 }
 
 /** Attribute one sent request text to a configured button, or to its own slash command. */
-function attributeHistoryText(text: string, actions: readonly ActionSignature[]): { id: string | null; command?: string } {
-  // A button's exact insertion identifies it. A slash command that only one
-  // button inserts still identifies that button, because a revised prompt or
-  // extra hand-typed context keeps the command while changing the rest.
-  const matches = actions.filter(action => {
-    if (!action.prompt) return false
-    if (action.id === 'product-image-prompt' && action.kind === 'skill' && action.skillId === action.id && text.includes(REQUIREMENTS_HTML_PROMPT)) return true
-    if (action.kind === 'skill') {
-      return Boolean(action.skillId) && text.trimStart().startsWith('/' + action.skillId + ' ' + action.prompt)
+type HistoryAttribution = { id: string | null; command?: string }
+
+export function createHistoryMatcher(actions: readonly ActionSignature[]): (text: string) => HistoryAttribution {
+  const owners = new Map<string, string | null>()
+  const skillPrefixes = new Map<string, { prefix: string; id: string }[]>()
+  const textPrompts: { prompt: string; id: string }[] = []
+  const imagePrompts: { prefix: string; id: string }[] = []
+  const diagnosticSkills = DIAGNOSTIC_MODES.map(mode => mode.skillId)
+  for (const { id, kind, skillId, prompt } of actions) {
+    if (kind !== 'skill') {
+      if (prompt) textPrompts.push({ prompt, id })
+      continue
     }
-    return text.includes(action.prompt)
-  })
-  const command = /^\/([a-z][a-z0-9-]*)(?=\s|$)/i.exec(text.trimStart())?.[1]
-  const owners = command
-    ? actions.filter(action => action.kind === 'skill' && (action.skillId?.toLowerCase() === command.toLowerCase() ||
-      (action.id === 'add-logs' && DIAGNOSTIC_MODES.some(mode => mode.skillId === action.skillId) &&
-        DIAGNOSTIC_MODES.some(mode => mode.skillId === command.toLowerCase()))))
-    : []
-  let id: string | null = null
-  if (matches.length === 1) id = matches[0]!.id
-  // Two buttons sharing one skill stay unattributed: their content is the only tie-breaker.
-  else if (matches.length === 0 && owners.length === 1) id = owners[0]!.id
-  return { id, command: id ? undefined : command }
+    if (!skillId) continue
+    const commands = id === 'add-logs' && diagnosticSkills.some(skill => skill === skillId)
+      ? diagnosticSkills
+      : [skillId.toLowerCase()]
+    for (const command of commands) owners.set(command, owners.has(command) ? null : id)
+    if (!prompt) continue
+    const prefix = '/' + skillId + ' ' + prompt
+    if (id === 'product-image-prompt' && skillId === id) {
+      imagePrompts.push({ prefix, id })
+      continue
+    }
+    const key = prefix.slice(0, prefix.indexOf(' '))
+    const candidates = skillPrefixes.get(key) ?? []
+    candidates.push({ prefix, id })
+    skillPrefixes.set(key, candidates)
+  }
+  return text => {
+    const trimmed = text.trimStart()
+    const command = /^\/([a-z][a-z0-9-]*)(?=\s|$)/i.exec(trimmed)?.[1]
+    const firstSpace = trimmed.startsWith('/') ? trimmed.indexOf(' ') : -1
+    const candidates = firstSpace < 0 ? undefined : skillPrefixes.get(trimmed.slice(0, firstSpace))
+    let match: string | undefined
+    for (const { prefix, id } of candidates ?? []) {
+      if (!trimmed.startsWith(prefix)) continue
+      if (match !== undefined) return { id: null, command }
+      match = id
+    }
+    const imageMatch = imagePrompts.length > 0 && text.includes(REQUIREMENTS_HTML_PROMPT)
+    for (const { prefix, id } of imagePrompts) {
+      if (!imageMatch && !trimmed.startsWith(prefix)) continue
+      if (match !== undefined) return { id: null, command }
+      match = id
+    }
+    for (const { prompt, id } of textPrompts) {
+      if (!text.includes(prompt)) continue
+      if (match !== undefined) return { id: null, command }
+      match = id
+    }
+    const id = match ?? (command ? owners.get(command.toLowerCase()) : null) ?? null
+    return { id, command: id ? undefined : command }
+  }
 }
 
 /**
@@ -219,14 +250,14 @@ function attributeHistoryText(text: string, actions: readonly ActionSignature[])
  * @param actions - Enabled launcher buttons used to attribute each message.
  * @returns One entry per sent user message, newest last.
  */
-export function conversationHistory(view: unknown, actions: readonly ActionSignature[]): HistoryEntry[] {
+export function conversationHistory(view: unknown, actions: readonly ActionSignature[], match = createHistoryMatcher(actions)): HistoryEntry[] {
   const snapshot = record(view)
   if (!snapshot) return []
   const legacy = record(snapshot.legacy)
   const values = [legacy?.nodes, snapshot.items, snapshot.entries, snapshot.messages].find(Array.isArray)
   const messages = keyedUserMessages(snapshot) ?? (Array.isArray(values) ? legacyUserMessages(values) : [])
   return messages.map(({ text, key }) => ({
-    ...attributeHistoryText(text, actions),
+    ...match(text),
     ...(key === undefined ? {} : { key }),
     text,
   }))

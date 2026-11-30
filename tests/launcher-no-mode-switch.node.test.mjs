@@ -57,7 +57,7 @@ function harness() {
   const render = () => { hooks.reset(); return dock.component({
     ...dock.options.inject('session-1'),
     useActionForm: fn => fn({ status: 'ready', value: {}, writable: true }),
-    useInput: fn => fn({ phase: 'plain', draft: data.draft }),
+    useInput: fn => fn({ phase: 'plain', draft: data.draft, attachmentIds: [] }),
     useConversation: fn => fn({ views: new Map() }),
     useSession: fn => fn({ running: data.running }),
     useProjection: () => [],

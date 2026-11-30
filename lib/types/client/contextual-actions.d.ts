@@ -54,13 +54,19 @@ export interface HistoryEntry {
     /** Message text, used only for the chip tooltip preview. */
     text: string;
 }
+/** Attribute one sent request text to a configured button, or to its own slash command. */
+type HistoryAttribution = {
+    id: string | null;
+    command?: string;
+};
+export declare function createHistoryMatcher(actions: readonly ActionSignature[]): (text: string) => HistoryAttribution;
 /**
  * User messages available in the chat view, in display order.
  * @param view - Chat view snapshot.
  * @param actions - Enabled launcher buttons used to attribute each message.
  * @returns One entry per sent user message, newest last.
  */
-export declare function conversationHistory(view: unknown, actions: readonly ActionSignature[]): HistoryEntry[];
+export declare function conversationHistory(view: unknown, actions: readonly ActionSignature[], match?: (text: string) => HistoryAttribution): HistoryEntry[];
 /**
  * Attribute a request to the button that inserted it.
  * @param text - Request text before any inserted context excerpt.
@@ -90,4 +96,5 @@ export declare function withEvidence(prompt: string, _recommendation: Recommenda
     stage: string;
     label: string;
 }[]): string;
+export {};
 //# sourceMappingURL=contextual-actions.d.ts.map
