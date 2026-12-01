@@ -42,6 +42,16 @@ test('requirements management presets are added once without changing saved acti
   assert.throws(() => parseLauncherLayout(JSON.stringify(invalid), filled))
 })
 
+test('saved consolidation presets update their baseline guidance and preserve custom fields', () => {
+  const preset = DEFAULT_ACTIONS.find(action => action.id === 'requirements-consolidate')
+  const previousPrompt = '根据我指定的资料汇总并优化需求，按独立证据去重计频，补充应用场景，给出推荐优先级及基线评估，保留人工确认结果，输出可追溯的原始需求清单。' + preset.prompt.slice(preset.prompt.indexOf('\n\n输入：'))
+  const previous = { ...preset, prompt: previousPrompt, description: '从指定资料归并需求、统计频次、补充场景并评估基线。', enabled: false }
+  assert.deepEqual(parseActions(encodeActions([previous])), [{ ...preset, enabled: false }])
+  const custom = { ...previous, prompt: '按项目规范整理', description: '自定义说明' }
+  assert.deepEqual(parseActions(encodeActions([custom])), [custom])
+  assert.match(preset.prompt, /业务共性、跨项目复用价值和客户差异/)
+})
+
 test('fitted rows reserve the More button only when the remaining buttons do not fit', () => {
   assert.equal(fittedActionCount([], 300, 5, 70), 0)
   assert.equal(fittedActionCount([50, 50], 105, 5, 70), 2, 'exact fit needs no More')

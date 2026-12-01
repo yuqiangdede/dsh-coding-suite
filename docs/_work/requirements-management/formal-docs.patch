@@ -1,0 +1,71 @@
+diff --git a/README.md b/README.md
+index 4aaeaec..d64cd00 100644
+--- a/README.md
++++ b/README.md
+@@ -86,7 +86,7 @@ node scripts/verify-client-bundle.mjs
+ 4. **待办任务同步守卫 (Todo Progress Guard)**
+    - 智能监控活跃的待办任务，当执行进展超时未同步至上下文时自动发起柔性提醒。
+ 
+-### 五组工作入口
++### 六组工作入口
+ 
+ 输入框上方按场景分组；「初始化」和「确认」固定在显示分组控制栏（依次相邻）：
+ - **快捷确认**：点击「确认」将当前会话中上一条已完成的模型回复所推荐的默认方案作为用户确认立即发送，无需再次按 Enter；仅要求上一条存在完整助手回复，不依赖项目初始化。模型回复进行中、失败或当前存在未发送草稿/附件时按钮禁用，避免误发或覆盖。遇到多个互斥选项而没有明确推荐时继续询问，不擅自决策；重要数据删除/覆盖、生产环境变更、凭据等高风险行为不能仅凭此快捷确认授权，需另外说明风险并取得明确批准。普通 Skill/提示词按钮继续仅插入草稿。
+@@ -94,9 +94,10 @@ node scripts/verify-client-bundle.mjs
+ - **项目初始化门禁**：根据 Session 根目录使用只读 Workspace Files 接口核对 AGENTS.md/CLAUDE.md、工程 Skills 指针、Issue Tracker、领域文档和知识索引。未完成则初始化高亮，其他操作要求先初始化；已有合规项目直接通过。重新打开、初始化完成后和执行操作前重新核验。点击「初始化」仅插入 Skill 指令；发送后按安全自动决策规程执行：可验证、非破坏性的项目初始化推荐项自动修复并报告，确实需要人工决定的例外才询问；不自动安装软件、不修改业务代码或远端系统。
+ 
+ - **常用**默认显示，可编辑成员，也可隐藏后恢复。
+-- **需求**以产品研发流水线为主干：需求全流程 → 澄清 → 分析 → 风险扫描 → 业务方案 → 模块边界 → 数据/状态 → 异常流程 → 页面规格 → 页面一致性 → 生图提示词。按行宽尽量展示，确实放不下时用「更多（剩余）」查看后续阶段。
++- **需求整理**用于项目需求管理。点击「汇总优化」可从指定资料形成有来源、应用场景和基线建议的清单。点击「需求整理」可按项目规范维护 OR、DR、DS 和台账。点击「需求汇报」可按受众生成决策材料。三个入口均在发送草稿后执行，可直接使用人工输入，无固定顺序。
++- **需求设计**以产品研发流水线为主干：需求全流程 → 澄清 → 分析 → 风险扫描 → 业务方案 → 模块边界 → 数据/状态 → 异常流程 → 页面规格 → 页面一致性 → 生图提示词。按行宽尽量展示，确实放不下时用「更多（剩余）」查看后续阶段。
+ - **需求全流程**从最初想法一路推进到最终 UI 生图提示词，各 Gate 失败时回退，不自动实际生图或启动生产编码。明确只要文档或原型时遵循指定终点；其余阶段入口只完成对应一步。详见[需求分析约定](docs/pocket/requirements/requirements-analysis-group.md)。
+-- **开发**默认显示；新用户也默认显示需求，文档/其他默认隐藏。旧保存布局的需求组默认隐藏，在「显示分组」打开；已有按钮配置先在设置点击「补齐缺失预设（待保存）」并保存。
++- **开发**默认显示；需求整理默认显示，新用户也默认显示需求设计，文档/其他默认隐藏。旧保存布局缺需求设计字段时该组默认隐藏，在「显示分组」打开；已有按钮配置先在设置点击「补齐缺失预设（待保存）」并保存。
+ - 「补充文档」默认把本会话已确认结论补进现有产品文档；发送前可把草稿中的“来源”改为指定时间段或指定版本号/标签/提交之后，改按该范围的已提交代码改动记录补充。详见 [补充文档来源约定](docs/pocket/requirements/doc-supplement-sources.md)。
+ - 「按钮设置」允许管理每组显隐、常用按钮成员及原有 Skill/提示词；保存和导入导出 JSON 同时包含布局。
+ - 同一按钮可在不同分组出现，但始终引用同一个 action ID；隐藏分类不会禁用 Skill。
+diff --git a/docs/pocket/requirements/requirements-analysis-group.md b/docs/pocket/requirements/requirements-analysis-group.md
+index 0ebe603..a7714b2 100644
+--- a/docs/pocket/requirements/requirements-analysis-group.md
++++ b/docs/pocket/requirements/requirements-analysis-group.md
+@@ -102,3 +102,11 @@ DSH 默认终点按用户要求改为生图提示词，与上游默认可仅交
+ ## 2026-11-09：移除其他组的需求文档入口
+ 
+ 按用户要求移除「编写 PRD」和「需求评审」默认按钮；已有配置中的原预设名称不再出现在其他组，用户自定义名称或其他绑定仍可保留。相关技能资源保留供已有配置及直接调用使用。
++
++## 需求整理与需求设计的职责边界
++
++现有需求流水线保留 `requirements-analysis` ID，显示为「需求设计」。另加 `requirements-management`，仅包含「汇总优化」「需求整理」「需求汇报」。三个入口可使用人工指定资料或其他入口的产出，无固定顺序、下一步、业务前置或阶段门禁。
++
++汇总优化交付可追溯的原始清单，按业务含义归并需求，并按产品定位、业务共性、跨项目复用和客户差异给出基线建议，并补充应用场景。需求整理沿用项目规范增量维护 OR、DR、DS 及台账，保留编号、来源和人工决策。需求汇报按受众输出派生材料。正式文件更新沿用项目布局、单一权威及差异确认规则。详细业务和页面设计仍由需求设计入口处理。
++
++保存布局缺少需求整理字段时默认显示该组，已有配置通过设置补齐缺失预设。专项 SVN 交接、需求规格及设计 Skill 继续供原入口使用。
+diff --git a/docs/pocket/meta/skills-prompts.md b/docs/pocket/meta/skills-prompts.md
+index 1646120..64dad90 100644
+--- a/docs/pocket/meta/skills-prompts.md
++++ b/docs/pocket/meta/skills-prompts.md
+@@ -526,3 +526,11 @@ ACTION:xlsx 与 SKILL:markdown-to-xlsx：根据用户要求参照仓库 MD转Wor
+ ### 2026-11-10 升级 Spring7 按钮与内置 Skill
+ 
+ 来源为用户提供的 `spring7-boot4-upgrade-skill.zip`，经用户确认本地适配。作者、原包版本与许可均未知，未将项目 MIT 推断为附件许可。三个附件资源、按钮提示词及中英接收指令的来源、固定指纹、原始基线和修改说明见 [逐项来源清单](../../../assets/skills/spring7-boot4-upgrade/source-manifest.json)。保留分阶段迁移流程，新增方案人工确认、恢复范围校验、项目产物路由与执行授权约束。功能约定见 [升级 Spring7](../requirements/spring7-upgrade.md)。
++
++### 2026-11-30 需求整理分组
++
++本地编写，来源为 2026-11-30 用户提供的《需求整理分组精简设计与实现》及下列仓库资源。无外部上游和版本，具体个人作者未知，项目许可见 LICENSE。首次新增无原资产版本，所参考仓库资源以实施前工作树为基线。
++
++- `assets/skills/requirements-consolidation/SKILL.md` 依据用户规格和既有需求规格资料提取、SVN 交接取证归并规则编写。
++- `assets/skills/requirements-records/SKILL.md` 依据用户规格和既有需求规格资料提取、文档流程及单一权威规则编写。
++- `src/client/actions.ts` 的 `requirements-consolidate`、`requirements-organize`、`requirements-report` 默认提示词、输入提示及中英展示依据用户规格编写；本轮用户要求移除汇总优化的频次判断，依据产品定位和业务复用价值评估基线；对应发布资产由源码重建。
+diff --git a/docs/pocket/README.md b/docs/pocket/README.md
+index 31b3ada..df1ad3c 100644
+--- a/docs/pocket/README.md
++++ b/docs/pocket/README.md
+@@ -39,7 +39,7 @@ Only link to files that actually exist. The table's directory names without link
+ 
+ - [对话中的按钮使用顺序](requirements/conversation-action-history.md) — accepted；输入区按当前对话已发送消息展示识别出的按钮和自由对话，保留顺序并说明识别限制；可点击定位到对应消息（折叠组先展开，无法定位时提示）。
+ 
+-- [需求分组与产品研发流水线](requirements/requirements-analysis-group.md) — accepted；分组显示名为「需求」，以产品研发流水线为主干，11 个入口从需求澄清到最终 UI 生图提示词，保留阶段 Gate、回退、旧布局和自定义动作兼容。
++- [需求整理、需求设计与产品研发流水线](requirements/requirements-analysis-group.md) — accepted；需求整理提供三个独立的需求管理入口；需求设计以产品研发流水线为主干，11 个入口从需求澄清到最终 UI 生图提示词，保留阶段 Gate、回退、旧布局和自定义动作兼容。
+ 
+ - [开发分组改名与更多按钮](requirements/launcher-overflow.md) — accepted；每组按可用宽度尽量展示，确实放不下才出现更多/收起（无测量环境回退前 8 个），常用分组可控制显示并在页面内编辑成员。
+ 
