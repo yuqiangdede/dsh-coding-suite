@@ -15,6 +15,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import { WorkspaceFoldersSidebar } from './WorkspaceFolders.tsx'
 import { Launcher } from './Launcher.tsx'
 import { LauncherSettings } from './Settings.tsx'
+import { SshManager, SshPicker } from './SshProfiles.tsx'
 import { evaluateProjectSetup, type ProjectSetupReport } from './setup-readiness.ts'
 /** Host-persisted launcher configuration. */
 export interface ActionSettings { actionsJson?: string; layoutJson?: string }
@@ -114,4 +115,12 @@ export function apply(ctx: ClientContext): void {
       ], rev),
     }),
   }, LauncherSettings))
+  ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
+    name: 'conversation.input.dock', id: 'coding-suite.ssh-profiles', locale: 'mattSkillLauncher', order: 2,
+    inject: (sessionId) => ({ sessionId }),
+  }, SshPicker))
+  ctx.slots.inject('settings.section', () => ctx.slots.register({
+    name: 'settings.section', id: 'coding-suite.ssh-profiles', locale: 'mattSkillLauncher',
+    order: 81, label: () => t('sshTitle'),
+  }, SshManager))
 }

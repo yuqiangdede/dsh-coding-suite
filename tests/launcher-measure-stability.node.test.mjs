@@ -28,7 +28,9 @@ test('stable layout measurements do not schedule repeated synchronous updates', 
   runInNewContext(readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8'), sandbox)
   registration.factory(name => ({ react, 'react/jsx-runtime': { jsx, jsxs: jsx } })[name] ?? {}).apply({
     effect: fn => fn(), locale: { register() {}, bind: () => key => key }, configForms: { get: () => ({}) },
-    slots: { inject: (_, fn) => fn(), register: (options, component) => { if (options.name === 'conversation.input.dock') launcher = component } },
+    slots: { inject: (_, fn) => fn(), register: (options, component) => {
+      if (options.name === 'conversation.input.dock' && options.id === 'matt-skill-launcher') launcher = component
+    } },
   })
   sandbox.document = { querySelector: () => null }
   let width = 200
@@ -134,7 +136,9 @@ test('draft renders reuse configuration, history and probes until their inputs c
   runInNewContext(readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8'), sandbox)
   registration.factory(name => ({ react, 'react/jsx-runtime': { jsx, jsxs: jsx } })[name] ?? {}).apply({
     effect: fn => fn(), locale: { register() {}, bind: () => key => key }, configForms: { get: () => ({}) },
-    slots: { inject: (_, fn) => fn(), register: (options, component) => { if (options.name === 'conversation.input.dock') launcher = component } },
+    slots: { inject: (_, fn) => fn(), register: (options, component) => {
+      if (options.name === 'conversation.input.dock' && options.id === 'matt-skill-launcher') launcher = component
+    } },
   })
   const action = { id: 'custom', label: 'Custom', kind: 'prompt', prompt: 'Do something', enabled: true, order: 1, description: '', example: '' }
   const actions = Array.from({ length: 100 }, (_, index) => ({

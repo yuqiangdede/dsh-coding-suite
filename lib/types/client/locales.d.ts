@@ -1,6 +1,38 @@
 /** Launcher-owned UI dictionaries. */
 /** Simplified Chinese copy. */
 export declare const zh: {
+    readonly sshTitle: "SSH 服务器";
+    readonly sshManage: "管理 SSH 服务器";
+    readonly sshContextHelp: "勾选的连接信息和备注会在发送消息时提供给助手。";
+    readonly sshEmpty: "还没有保存的服务器。";
+    readonly sshAdd: "新增服务器";
+    readonly sshEdit: "编辑";
+    readonly sshDelete: "删除";
+    readonly sshConfirmDelete: "确认删除服务器及其密码";
+    readonly sshCancel: "取消";
+    readonly sshClose: "关闭";
+    readonly sshName: "显示名称";
+    readonly sshMode: "连接方式";
+    readonly sshHost: "主机地址";
+    readonly sshAlias: "SSH 别名";
+    readonly sshUser: "用户名";
+    readonly sshPort: "端口";
+    readonly sshPath: "运行路径";
+    readonly sshService: "服务名称";
+    readonly sshNotes: "备注";
+    readonly sshSave: "保存服务器";
+    readonly sshPassword: "SSH 登录密码";
+    readonly sshSavePassword: "保存密码";
+    readonly sshShow: "查看密码";
+    readonly sshHide: "隐藏密码";
+    readonly sshCopy: "复制密码";
+    readonly sshClear: "清除密码";
+    readonly sshRetry: "重试";
+    readonly sshInvalid: "请检查服务器信息的格式。";
+    readonly sshLocalOnly: "请在本机 DSH 界面管理 SSH 服务器。";
+    readonly sshVaultUnavailable: "宿主凭据服务不可用。";
+    readonly sshMissing: "请刷新后检查服务器和密码是否仍存在。";
+    readonly sshError: "SSH 资料操作失败，请重试。";
     readonly folderAddRoot: "添加顶级文件夹";
     readonly folderAddChild: "添加子文件夹";
     readonly folderCreate: "创建";

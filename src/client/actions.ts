@@ -185,6 +185,9 @@ export const DEFAULT_ACTIONS: readonly CodingAction[] = ([
   { id: 'archify', label: 'Archify', kind: 'skill', skillId: 'archify', prompt: '使用 Archify 为用户指定的内容生成交互式图。如果缺少绘图对象或关键关系，先询问用户。', enabled: true, order: 8, description: '使用当前会话中的 Archify Skill 生成交互式图。', example: '例如：画出浏览器请求经过 API、缓存和数据库的流程。' },
 ] as CodingAction[]).map(action => /\{[^{}]+\}/.test(action.prompt) && ['handover-log-guide', 'mermaid-draw', 'analyze-logs', 'remote-debug', 'doc-merge'].includes(action.id) ? action : { ...action, prompt: `${action.prompt}\n\n输入：{${ACTION_INPUT_HINTS[action.id]}}` })
 
+const defaultActionById = new Map(DEFAULT_ACTIONS.map(action => [action.id, action]))
+const legacyActionById = new Map(LEGACY_ACTIONS.map(action => [action.id, action]))
+
 /** Keep the old built-in visual action adjacent to text discussion without rewriting saved order. */
 export function displayOrder(action: CodingAction): number {
   return action.id === 'visual' && action.order === 100 ? 15 : action.order
@@ -317,14 +320,14 @@ export function parseActions(text: string | undefined): CodingAction[] {
     if (action.id === 'add-logs' && action.kind === 'prompt' &&
         ['增加日志', 'Add Logs'].includes(action.label) &&
         action.prompt === ADD_LOGS_PROMPT) {
-      const preset = DEFAULT_ACTIONS.find(candidate => candidate.id === 'add-logs')!
+      const preset = defaultActionById.get('add-logs')!
       const target = action.label === 'Add Logs' ? { ...preset, ...ENGLISH_DEFAULT_PRESENTATION['add-logs'] } : preset
       return { ...action, kind: target.kind, skillId: target.skillId, prompt: target.prompt, label: target.label,
         description: action.description === "为复现排查某个具体问题临时增加最小诊断日志；要求脱敏、可控启停、记录清理清单，并在完成及本会话排查结束时提醒移除，不直接修复业务逻辑。" ? target.description : action.description,
         example: action.example === "例如：为偶发请求超时增加带关联 ID 的临时日志，取证后移除并恢复配置。" ? target.example : action.example }
     }
     if (action.id === 'requirements-consolidate' && action.kind === 'skill' && action.skillId === 'requirements-consolidation') {
-      const preset = DEFAULT_ACTIONS.find(candidate => candidate.id === action.id)!
+      const preset = defaultActionById.get(action.id)!
       const previousPrompt = '根据我指定的资料汇总并优化需求，按独立证据去重计频，补充应用场景，给出推荐优先级及基线评估，保留人工确认结果，输出可追溯的原始需求清单。\n\n输入：{' + ACTION_INPUT_HINTS[action.id] + '}'
       const previousDescriptions = {
         '从指定资料归并需求、统计频次、补充场景并评估基线。': preset.description,
@@ -349,7 +352,7 @@ export function parseActions(text: string | undefined): CodingAction[] {
     if (action.id === 'product-prd-pages' && action.kind === 'skill' && action.skillId === action.id && action.label === 'PRD/页面') return { ...action, label: '页面规格' }
     if (action.id === 'product-image-prompt' && action.kind === 'skill' && action.skillId === action.id && action.label === '生图提示词') return { ...action, label: '生图' }
     if (action.kind !== 'skill' || action.skillId !== action.id || action.label !== compactRequirementLabels[action.id]) return action
-    const preset = DEFAULT_ACTIONS.find(candidate => candidate.id === action.id)
+    const preset = defaultActionById.get(action.id)
     return preset ? { ...action, label: preset.label } : action
   })
 }
@@ -359,7 +362,7 @@ function migrateActions(actions: CodingAction[]): CodingAction[] {
   if (actions.length === 0) return actions
   const usesEnglish = (action: CodingAction) => {
     const english = LEGACY_ENGLISH_PRESENTATION[action.id]
-    const legacy = LEGACY_ACTIONS.find(a => a.id === action.id)
+    const legacy = legacyActionById.get(action.id)
     return english !== undefined && legacy !== undefined
       && (['label', 'description', 'example'] as const).some(key => english[key] !== legacy[key] && action[key] === english[key])
   }
@@ -369,14 +372,14 @@ function migrateActions(actions: CodingAction[]): CodingAction[] {
     return action[key] === legacy[key] || (english !== undefined && (key === 'label' || key === 'description' || key === 'example') && action[key] === english[key])
   }
   const migrated = actions.flatMap((action) => {
-    const legacy = LEGACY_ACTIONS.find(a => a.id === action.id)
+    const legacy = legacyActionById.get(action.id)
     if (!legacy) return [action]
     const wasEnglish = usesEnglish(action)
     if (action.id === 'tickets') {
       const isPreset = fields.every(key => matches(action, legacy, key))
       return isPreset ? [] : [action]
     }
-    const current = DEFAULT_ACTIONS.find(a => a.id === action.id)
+    const current = defaultActionById.get(action.id)
     if (!current) return [action]
     const target = wasEnglish ? { ...current, ...ENGLISH_DEFAULT_PRESENTATION[action.id] } : current
     const updated = { ...action }

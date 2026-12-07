@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
-import { canPlaceFolder, changeWorkspaceFolders, type FolderChange, type WorkspaceFolders } from './workspace-folders.ts'
+import { canPlaceFolder, changeWorkspaceFolders, validFolderHierarchy, type FolderChange, type WorkspaceFolders } from './workspace-folders.ts'
 
 const WORKSPACE_FOLDER_KEY = 'dsh-coding-suite.workspace-folders.v1'
 const WORKSPACE_ROW = '[data-row-key^="workspace:"]'
@@ -23,8 +23,7 @@ function readFolderPreferences(): FolderPreferences {
   if (tree !== undefined) {
     if (!tree?.folders || !tree.workspaceParents || Array.isArray(tree.folders) ||
       Array.isArray(tree.workspaceParents) || typeof tree.folders !== 'object' || typeof tree.workspaceParents !== 'object' ||
-      Object.entries(tree.folders).some(([id, folder]) => !id.startsWith('folder:') ||
-        typeof folder?.name !== 'string' || !canPlaceFolder(tree, folder.parent, id)) ||
+      !validFolderHierarchy(tree.folders) ||
       Object.values(tree.workspaceParents).some(parent => typeof parent !== 'string' || !Object.hasOwn(tree.folders, parent))) {
       throw new Error('Invalid workspace folders')
     }

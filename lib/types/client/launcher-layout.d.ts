@@ -37,6 +37,7 @@ export interface LauncherLayout {
 export declare function defaultLauncherLayout(actions: readonly CodingAction[], hasSavedActions?: boolean): LauncherLayout;
 /** Reject damaged saved layout instead of silently losing user preferences. */
 export declare function parseLauncherLayout(source: string | undefined, actions: readonly CodingAction[], hasSavedActions?: boolean): LauncherLayout;
+export declare function validateLauncherLayout(parsed: unknown): LauncherLayout;
 /**
  * Count how many leading buttons fit on one row. When the rest do not fit, the
  * row also has to carry a More button, so reserve its width and the gap before
@@ -47,5 +48,5 @@ export declare function fittedActionCount(widths: readonly number[], available: 
 export declare function actionsForGroup(groupId: 'common' | OptionalGroupId, enabled: readonly CodingAction[], layout: LauncherLayout): CodingAction[];
 /** Export the full layout while keeping the v3 action document importable by older clients. */
 export declare function exportLauncherConfiguration(actionsDocument: string, layout: LauncherLayout): string;
-export declare function importedLauncherLayout(source: string, actions: readonly CodingAction[], fallback: LauncherLayout): LauncherLayout;
+export declare function importedLauncherLayout(source: string, _actions: readonly CodingAction[], fallback: LauncherLayout): LauncherLayout;
 //# sourceMappingURL=launcher-layout.d.ts.map

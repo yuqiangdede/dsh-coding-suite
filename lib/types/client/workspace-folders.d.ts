@@ -6,6 +6,8 @@ export type WorkspaceFolders = {
     }>;
     workspaceParents: Record<string, string>;
 };
+/** Validate stored parent links once per folder, including shared ancestors. */
+export declare function validFolderHierarchy(folders: WorkspaceFolders['folders']): boolean;
 /** Mutations made by the Workspace folder manager. */
 export type FolderChange = {
     kind: 'create';

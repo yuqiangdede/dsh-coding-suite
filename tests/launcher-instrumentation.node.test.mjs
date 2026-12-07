@@ -73,10 +73,13 @@ test('the shipped client installs no disappearance probe or console hijack', () 
     configForms: { get: () => ({ subscribe() {}, getSnapshot() { return {} }, mutate: async () => true }) },
     slots: {
       inject: (_name, register) => register(),
-      register: (options) => { registrations.push(options.name); return { dispose() {} } },
+      register: (options) => {
+        if (options.id === 'matt-skill-launcher') registrations.push(options.name)
+        return { dispose() {} }
+      },
     },
   })
-  assert.deepEqual(registrations.filter(name => name === 'conversation.input.dock' || name === 'settings.section'),
+  assert.deepEqual(registrations,
     ['conversation.input.dock', 'settings.section'],
     'apply must still wire both launcher surfaces')
   const banners = appended.filter(node => PROBE_BANNER in node.attributes)

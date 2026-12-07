@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import { DEFAULT_ACTIONS, parseActions, encodeActions, actionErrorKey, presentDefaultActions, missingDefaultActions, type CodingAction } from './actions.ts'
 import type { LauncherSettingsInjected } from './index.ts'
-import { LAUNCHER_GROUPS, defaultLauncherLayout, exportLauncherConfiguration, importedLauncherLayout, parseLauncherLayout, type LauncherLayout, type GroupId } from './launcher-layout.ts'
+import { LAUNCHER_GROUPS, defaultLauncherLayout, exportLauncherConfiguration, importedLauncherLayout, parseLauncherLayout, validateLauncherLayout, type LauncherLayout, type GroupId } from './launcher-layout.ts'
 import css from './Settings.module.css'
 type Props = PropsRuntime<'settings.section'> & PropsLocale<'mattSkillLauncher'> & InjectFace<LauncherSettingsInjected>
 export function LauncherSettings({ useActionForm, saveConfiguration, t }: Props) {
@@ -68,7 +68,7 @@ export function LauncherSettings({ useActionForm, saveConfiguration, t }: Props)
     if (revision.current !== form.revision) { setError(t('conflict')); return }
     try {
       const normalized = parseActions(encodeActions(draft))
-      const normalizedLayout = parseLauncherLayout(JSON.stringify(layout), normalized, true)
+      const normalizedLayout = validateLauncherLayout(layout)
       setBusy(true)
       if (!await saveConfiguration(encodeActions(normalized), JSON.stringify(normalizedLayout), revision.current)) { setError(t('rejected')); return }
       setDraft(normalized); setLayout(normalizedLayout); setDirty(false); setError('')

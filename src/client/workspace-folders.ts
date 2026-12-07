@@ -4,6 +4,25 @@ export type WorkspaceFolders = {
   workspaceParents: Record<string, string>
 }
 
+/** Validate stored parent links once per folder, including shared ancestors. */
+export function validFolderHierarchy(folders: WorkspaceFolders['folders']): boolean {
+  const verified = new Set<string>()
+  for (const start of Object.keys(folders)) {
+    if (verified.has(start)) continue
+    const path = new Set<string>()
+    let id: string | null = start
+    while (id !== null && !verified.has(id)) {
+      if (typeof id !== 'string' || !id.startsWith('folder:') || path.has(id) || !Object.hasOwn(folders, id)) return false
+      const folder: WorkspaceFolders['folders'][string] = folders[id]!
+      if (typeof folder?.name !== 'string') return false
+      path.add(id)
+      id = folder.parent
+    }
+    for (const visited of path) verified.add(visited)
+  }
+  return true
+}
+
 /** Mutations made by the Workspace folder manager. */
 export type FolderChange =
   | { kind: 'create'; id: string; name: string; parent: string | null }

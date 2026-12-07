@@ -42,13 +42,14 @@ function cutIfPresent(text, startMarker, nextMarker, description) {
   return text.includes(startMarker) ? cutBefore(text, startMarker, nextMarker, description) : text
 }
 
-function compile(path, alias) {
-  let source = ts.transpileModule(read(path), {
+function transpile(path) {
+  const source = ts.transpileModule(read(path), {
     fileName: path,
     compilerOptions: {
       module: ts.ModuleKind.ESNext,
       target: ts.ScriptTarget.ES2022,
       jsx: ts.JsxEmit.ReactJSX,
+      rewriteRelativeImportExtensions: true,
       removeComments: true,
     },
     reportDiagnostics: true,
@@ -58,6 +59,10 @@ function compile(path, alias) {
       source.diagnostics.map(item => ts.flattenDiagnosticMessageText(item.messageText, '\n')).join('\n'))
   }
   return source.outputText
+}
+
+function compile(path, alias) {
+  return transpile(path)
     .replace(/\r\n/g, '\n')
     .replace(/^import[\s\S]*?;\r?\n/gm, '')
     .replace(/\bexport (?=(?:async function|const|function|class) )/g, '')
@@ -135,7 +140,10 @@ bundle = expectReplace(bundle, settingsMarker,
   setupHelpers.trimEnd().split('\n').map(line => '\t\t' + line).join('\n') +
   '\n\t\t//#endregion\n' + settingsMarker, 'launcher module anchor')
 bundle = cutIfPresent(bundle, '\t\t//#region lib/types/client/WorkflowPanel.js\n', '\t\t//#region lib/types/client/Launcher.js\n', 'retired workflow panel')
-for (const [name, file] of [['workspace-folders', 'workspace-folders.ts'], ['WorkspaceFolders', 'WorkspaceFolders.tsx']]) {
+for (const [name, file] of [
+  ['workspace-folders', 'workspace-folders.ts'], ['WorkspaceFolders', 'WorkspaceFolders.tsx'],
+  ['SshProfiles', 'SshProfiles.tsx'],
+]) {
   const marker = '\t\t//#region lib/types/client/' + name + '.js\n'
   if (!bundle.includes(marker)) bundle = expectReplace(bundle, settingsMarker, marker + '\t\t//#endregion\n' + settingsMarker, name)
   replaceRegion(name, compile('src/client/' + file, '').replace(/\bcreatePortal\(/g, 'react_dom.createPortal('))
@@ -174,6 +182,12 @@ bundle = buildActionTables(bundle)
 write('lib/client.js', bundle)
 
 let host = read('lib/index.js').replace(/\r\n/g, '\n')
+if (!host.includes('mountSshProfiles(ctx);')) {
+  host = expectReplace(host, 'function apply(ctx, config) {',
+    'function apply(ctx, config) {\n\tmountSshProfiles(ctx);', 'Host SSH profile mount')
+  host = 'import { mountSshProfiles } from "./ssh-host.js";\n' + host
+}
+for (const name of ['ssh-host', 'ssh-profiles']) write('lib/' + name + '.js', transpile('src/' + name + '.ts'))
 if (!host.includes('layoutJson: z.string().volatile()')) {
   host = expectReplace(host, 'actionsJson: z.string().volatile(),',
     'actionsJson: z.string().volatile(),\n\tlayoutJson: z.string().volatile(),', 'host config')

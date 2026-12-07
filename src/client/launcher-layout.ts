@@ -51,6 +51,10 @@ export function parseLauncherLayout(
   if (!source) return defaultLauncherLayout(actions, hasSavedActions)
   let parsed: unknown
   try { parsed = JSON.parse(source) } catch { throw new Error('分组布局 JSON 格式错误') }
+  return validateLauncherLayout(parsed)
+}
+
+export function validateLauncherLayout(parsed: unknown): LauncherLayout {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('分组布局结构错误')
   const doc = parsed as Record<string, unknown>
   const visible = doc.visibleGroups
@@ -135,11 +139,11 @@ export function exportLauncherConfiguration(actionsDocument: string, layout: Lau
 
 export function importedLauncherLayout(
   source: string,
-  actions: readonly CodingAction[],
+  _actions: readonly CodingAction[],
   fallback: LauncherLayout,
 ): LauncherLayout {
   const doc = JSON.parse(source) as { launcherLayout?: unknown }
   return doc && doc.launcherLayout !== undefined
-    ? parseLauncherLayout(JSON.stringify(doc.launcherLayout), actions, true)
+    ? validateLauncherLayout(doc.launcherLayout)
     : fallback
 }

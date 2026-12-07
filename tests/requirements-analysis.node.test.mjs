@@ -159,7 +159,9 @@ function settingsHarness(actions, english = false) {
   registration.factory(name => ({ react, 'react/jsx-runtime': { jsx, jsxs: jsx } })[name] ?? {}).apply({
     effect: fn => fn(), locale: { register() {}, bind: () => key => key },
     configForms: { get: () => ({}) }, sessions: {}, remote: {},
-    slots: { inject: (_, fn) => fn(), register: (options, component) => { if (options.name === 'settings.section') Settings = component } },
+    slots: { inject: (_, fn) => fn(), register: (options, component) => {
+      if (options.name === 'settings.section' && options.id === 'matt-skill-launcher') Settings = component
+    } },
   })
   const dictionary = english ? en : zh
   const data = { revision: 1, writable: true, status: 'ready', value: { actionsJson: encodeActions(actions), layoutJson: JSON.stringify({ schemaVersion: 1, visibleGroups: { development: true, documents: false, others: false }, commonActionIds: ['spec'] }) } }

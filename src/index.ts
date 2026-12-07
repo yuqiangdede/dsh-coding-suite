@@ -14,6 +14,7 @@ import z from '@deepseek-ai/schemastery'
 import { LAUNCHER_CONFIG_GLOBAL, LauncherDeploymentFields, type LauncherDeployment } from './config.ts'
 import { registerCodingSuiteSkills, type CodingSuiteSkillConfig } from './skill-provider.ts'
 import { registerArtifactRoutingGuidance, registerSetupGuidance, registerWindowsPowerShellGuidance } from './windows-powershell.ts'
+import { mountSshProfiles } from './ssh-host.ts'
 
 export * from './skill-provider.ts'
 
@@ -47,6 +48,7 @@ export const name = 'coding-suite'
  * @param config - Validated configuration.
  */
 export function apply(ctx: Context, config: CodingSuiteConfig): void {
+  mountSshProfiles(ctx)
   // 1. Mount Bundled Skills & Pocket Specifications into Skill Registry
   ctx.inject(['skills'], (child) => {
     child.effect(() => registerCodingSuiteSkills(child, {

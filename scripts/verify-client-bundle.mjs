@@ -67,14 +67,22 @@ const ctx = {
   remote: { $on: () => () => {}, skills: {} },
   slots: {
     inject: (_name, create) => { create() },
-    register: (options) => { registrations.push(options); if (options.name === 'conversation.input.dock') dockOptions = options; return { dispose() {} } },
+    register: (options) => {
+      registrations.push(options)
+      if (options.name === 'conversation.input.dock' && options.id === 'matt-skill-launcher') dockOptions = options
+      return { dispose() {} }
+    },
   },
 }
 
 exports.apply(ctx)
 
-assert.deepEqual(registrations.map(options => options.name), ['sidebar.footer.action', 'conversation.input.dock', 'settings.section'])
+assert.deepEqual(registrations.map(options => options.name), [
+  'sidebar.footer.action', 'conversation.input.dock', 'settings.section', 'conversation.input.dock', 'settings.section',
+])
 assert.equal(registrations[0].id, 'coding-suite.workspace-folders')
+assert.deepEqual(registrations[3].inject('session-1'), { sessionId: 'session-1' })
+assert.equal(registrations[4].label(), 'sshTitle')
 const injected = dockOptions.inject('session-1')
 assert.ok(injected.hooks.actionForm, 'launcher configuration must remain available')
 assert.equal(injected.projectRoot, 'C:/repo')

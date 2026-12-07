@@ -32,7 +32,7 @@ function loadLauncher() {
     slots: {
       inject: (_, fn) => fn(),
       register: (options, component) => {
-        if (options.name === 'conversation.input.dock') Launcher = component
+        if (options.name === 'conversation.input.dock' && options.id === 'matt-skill-launcher') Launcher = component
         return { dispose() {} }
       },
     },

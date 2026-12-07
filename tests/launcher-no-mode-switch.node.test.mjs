@@ -44,7 +44,7 @@ function harness() {
     effect: fn => fn(), locale: { register() {}, bind: () => key => zh[key] ?? key },
     configForms: { get: () => ({}) }, sessions: { list: { getSnapshot: () => ({ byId: {} }) }, binding: () => ({ session: { getSnapshot: () => null, projections: { faceOf: () => ({ getSnapshot: () => null }) } } }) }, remote: {},
     slots: { inject: (_, fn) => fn(), register: (options, component) => {
-      if (options.name === 'conversation.input.dock') dock = { options, component }
+      if (options.name === 'conversation.input.dock' && options.id === 'matt-skill-launcher') dock = { options, component }
       return { dispose() {} }
     } },
   }

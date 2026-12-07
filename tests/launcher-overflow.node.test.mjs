@@ -33,7 +33,7 @@ function harness({ actions, layout, english = false, measured = false, rowWidth 
     effect: fn => fn(), locale: { register() {}, bind: () => key => dictionary[key] ?? key },
     configForms: { get: () => ({}) }, sessions: {}, remote: {},
     slots: { inject: (_, fn) => fn(), register: (options, component) => {
-      if (options.name === 'conversation.input.dock') Launcher = component
+      if (options.name === 'conversation.input.dock' && options.id === 'matt-skill-launcher') Launcher = component
       return { dispose() {} }
     } },
   })
