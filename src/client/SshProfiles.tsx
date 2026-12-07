@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
+import type { PropsLocale, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type { SshFields, SshOperation, SshView } from '../ssh-profiles.ts'
 
 const SSH_UPDATED = 'coding-suite:ssh-updated'
@@ -83,40 +83,28 @@ function SshError({ error, t }: PropsLocale<'mattSkillLauncher'> & { error: stri
   return <p role="alert">{message}</p>
 }
 
-export function SshPicker({ t, sessionId }: SshProps) {
-  return <SshSessionPicker key={sessionId} t={t} sessionId={sessionId} />
+export function SshPanelIcon({ size }: PropsRuntime<'sidebar.panellist'>) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="4" width="18" height="7" rx="2" />
+    <rect x="3" y="13" width="18" height="7" rx="2" />
+    <path d="M7 7.5h.01M7 16.5h.01M11 7.5h6m-6 9h6" />
+  </svg>
 }
 
-function SshSessionPicker({ t, sessionId }: SshProps) {
+export function SshPanel({ renderSlot }: PropsRenderSlots<'coding-suite.ssh-panel.content'>) {
+  return renderSlot('coding-suite.ssh-panel.content', {})
+}
+
+export function SshPanelContent({ t, sessionId }: SshProps) {
+  return <section style={{ height: '100%', overflow: 'auto', boxSizing: 'border-box', padding: '24px clamp(16px, 5vw, 48px)' }}>
+    <h1>{t('sshTitle')}</h1>
+    <SshManager key={sessionId} t={t} sessionId={sessionId} />
+  </section>
+}
+
+export function SshManager({ t, sessionId }: SshProps) {
   const { view, error, busy, run, refresh } = useSshProfiles(sessionId)
-  const [manage, setManage] = useState(false)
-  return <details onToggle={event => {
-    if (event.currentTarget.open) void refresh()
-    else setManage(false)
-  }}>
-    <summary>{t('sshTitle')}{view ? ' (' + view.selected.length + ')' : ''}</summary>
-    <SshError error={error} t={t} />
-    <p>{t('sshContextHelp')}</p>
-    {view?.profiles.length === 0 && <p>{t('sshEmpty')}</p>}
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-      {view?.profiles.map(item => <label key={item.id} title={item.address}>
-        <input type="checkbox" checked={view.selected.includes(item.id)} disabled={busy || !sessionId}
-          onChange={event => {
-            const enabled = event.currentTarget.checked
-            if (sessionId) void run(async () => {
-              await sshRequest({ action: 'select', sessionId, id: item.id, enabled })
-            })
-          }} />
-        {item.name}
-      </label>)}
-    </div>
-    {view && <button type="button" aria-expanded={manage} onClick={() => setManage(!manage)}>{t('sshManage')}</button>}
-    {manage && <SshManager t={t} />}
-  </details>
-}
-
-export function SshManager({ t }: PropsLocale<'mattSkillLauncher'>) {
-  const { view, error, busy, run, refresh } = useSshProfiles()
   const [edit, setEdit] = useState<{ id?: string; fields: SshFields }>()
   const [remove, setRemove] = useState<string>()
   const current = view?.profiles.find(item => item.id === edit?.id)
@@ -138,6 +126,7 @@ export function SshManager({ t }: PropsLocale<'mattSkillLauncher'>) {
     <SshError error={error} t={t} />
     {!view && error && <button type="button" onClick={() => void refresh()}>{t('sshRetry')}</button>}
     {view && <div>
+      {sessionId && view.profiles.length > 0 && <p>{t('sshContextHelp')}</p>}
       <button type="button" disabled={busy} onClick={() => {
         setRemove(undefined)
         setEdit({ fields: emptySshProfile })
@@ -145,7 +134,16 @@ export function SshManager({ t }: PropsLocale<'mattSkillLauncher'>) {
       {view.profiles.length === 0 && <p>{t('sshEmpty')}</p>}
       {view.profiles.map(({ id, hasPassword: _, ...item }) => <div key={id}
         style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBlock: 6 }}>
-        <span>{item.name} · {item.address}</span>
+        {sessionId ? <label>
+          <input type="checkbox" checked={view.selected.includes(id)} disabled={busy}
+            onChange={event => {
+              const enabled = event.currentTarget.checked
+              void run(async () => {
+                await sshRequest({ action: 'select', sessionId, id, enabled })
+              })
+            }} />
+          {item.name} · {item.address}
+        </label> : <span>{item.name} · {item.address}</span>}
         <button type="button" disabled={busy} onClick={() => {
           setRemove(undefined)
           setEdit({ id, fields: item })

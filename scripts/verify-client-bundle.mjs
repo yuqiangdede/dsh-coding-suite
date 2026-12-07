@@ -66,7 +66,12 @@ const ctx = {
   sessions: source,
   remote: { $on: () => () => {}, skills: {} },
   slots: {
-    inject: (_name, create) => { create() },
+    inject: (_name, create) => {
+      const registrations = create()
+      if (registrations?.[Symbol.iterator]) {
+        for (const registration of registrations) assert.equal(typeof registration.dispose, 'function')
+      }
+    },
     register: (options) => {
       registrations.push(options)
       if (options.name === 'conversation.input.dock' && options.id === 'matt-skill-launcher') dockOptions = options
@@ -78,11 +83,16 @@ const ctx = {
 exports.apply(ctx)
 
 assert.deepEqual(registrations.map(options => options.name), [
-  'sidebar.footer.action', 'conversation.input.dock', 'settings.section', 'conversation.input.dock', 'settings.section',
+  'sidebar.footer.action', 'conversation.input.dock', 'settings.section',
+  'main', 'coding-suite.ssh-panel.content', 'sidebar.panellist', 'settings.section',
 ])
 assert.equal(registrations[0].id, 'coding-suite.workspace-folders')
-assert.deepEqual(registrations[3].inject('session-1'), { sessionId: 'session-1' })
-assert.equal(registrations[4].label(), 'sshTitle')
+const [, , , sshPanel, sshContent, sshNav, sshSettings] = registrations
+assert.equal(sshNav.id, sshPanel.key)
+assert.equal(sshNav.order, 11)
+assert.equal(sshNav.label(), 'sshTitle')
+assert.deepEqual(sshPanel.children[sshContent.name], { kind: 'single', scope: 'session-maybe' })
+assert.equal(sshSettings.label(), 'sshTitle')
 const injected = dockOptions.inject('session-1')
 assert.ok(injected.hooks.actionForm, 'launcher configuration must remain available')
 assert.equal(injected.projectRoot, 'C:/repo')

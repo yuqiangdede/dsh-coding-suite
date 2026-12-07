@@ -11,11 +11,12 @@ import type {} from '@deepseek-ai/dsh-api-workspace-files/remote'
 import type {} from '@deepseek-ai/dsh-api-session-controller/client'
 import { LAUNCHER_CONFIG_GLOBAL, LauncherDeploymentSchema } from '../config.ts'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
+import type { MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import { WorkspaceFoldersSidebar } from './WorkspaceFolders.tsx'
 import { Launcher } from './Launcher.tsx'
 import { LauncherSettings } from './Settings.tsx'
-import { SshManager, SshPicker } from './SshProfiles.tsx'
+import { SshManager, SshPanel, SshPanelIcon, SshPanelContent } from './SshProfiles.tsx'
 import { evaluateProjectSetup, type ProjectSetupReport } from './setup-readiness.ts'
 /** Host-persisted launcher configuration. */
 export interface ActionSettings { actionsJson?: string; layoutJson?: string }
@@ -38,11 +39,16 @@ declare module '@deepseek-ai/dsh-api-session-controller/client' {
   interface SessionReferenceSourceMap { mattSkillLauncher: unknown }
 }
 declare module '@deepseek-ai/dsh-client-ui-slots' {
+  interface SlotMap {
+    'coding-suite.ssh-panel.content': { kind: 'single'; scope: 'session-maybe' }
+  }
   interface LocaleNamespaceMap {
     /** Launcher settings and insertion feedback. */
     mattSkillLauncher: LauncherLocaleKey
   }
 }
+
+const SSH_PANEL_ID = 'coding-suite.ssh-profiles' as MainPanelId
 
 export const inject = ['locale', 'slots','sessions','remote','remote.skills','remote.workspaceFiles','configForms']
 export function apply(ctx: ClientContext): void {
@@ -115,10 +121,18 @@ export function apply(ctx: ClientContext): void {
       ], rev),
     }),
   }, LauncherSettings))
-  ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
-    name: 'conversation.input.dock', id: 'coding-suite.ssh-profiles', locale: 'mattSkillLauncher', order: 2,
-    inject: (sessionId) => ({ sessionId }),
-  }, SshPicker))
+  ctx.slots.inject('main', function* () {
+    yield ctx.slots.register({
+      name: 'main', key: SSH_PANEL_ID,
+      children: { 'coding-suite.ssh-panel.content': { kind: 'single', scope: 'session-maybe' } },
+    }, SshPanel)
+    yield ctx.slots.register({
+      name: 'coding-suite.ssh-panel.content', locale: 'mattSkillLauncher',
+    }, SshPanelContent)
+  })
+  ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+    name: 'sidebar.panellist', id: SSH_PANEL_ID, order: 11, label: () => t('sshTitle'),
+  }, SshPanelIcon))
   ctx.slots.inject('settings.section', () => ctx.slots.register({
     name: 'settings.section', id: 'coding-suite.ssh-profiles', locale: 'mattSkillLauncher',
     order: 81, label: () => t('sshTitle'),
