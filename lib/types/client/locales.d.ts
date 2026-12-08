@@ -33,6 +33,9 @@ export declare const zh: {
     readonly sshVaultUnavailable: "宿主凭据服务不可用。";
     readonly sshMissing: "请刷新后检查服务器和密码是否仍存在。";
     readonly sshError: "SSH 资料操作失败，请重试。";
+    readonly sshSessionUnavailable: "DSH 会话认证已失效，请重新打开 DSH 后重试。";
+    readonly sshEndpointUnavailable: "SSH 资料接口未加载，请重新启动 DSH 并检查 Harness 与插件是否已更新。";
+    readonly sshStorageError: "SSH 资料或凭据读取或写入失败，请检查 DSH 数据目录和凭据服务。";
     readonly folderAddRoot: "添加顶级文件夹";
     readonly folderAddChild: "添加子文件夹";
     readonly folderCreate: "创建";

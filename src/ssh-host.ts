@@ -1,8 +1,8 @@
 import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-client-connection'
 import type {} from '@deepseek-ai/dsh-credentials'
 import type {} from '@deepseek-ai/dsh-host-webserver'
 import type {} from '@deepseek-ai/dsh-system-prompt'
-import type { IncomingMessage, ServerResponse } from 'node:http'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { SshProfiles, type SshCredentials } from './ssh-profiles.ts'
@@ -11,35 +11,18 @@ function loopback(address: string | undefined): boolean {
   return address === '::1' || /^127(?:\.\d{1,3}){3}$/.test(address?.replace(/^::ffff:/, '') ?? '')
 }
 
-function allowed(request: IncomingMessage, origin: string): boolean {
-  return request.method === 'POST' && loopback(request.socket.remoteAddress) &&
-    loopback(request.socket.localAddress) &&
-    request.headers.origin === origin && request.headers.host === new URL(origin).host &&
-    request.headers['sec-fetch-site'] === 'same-origin' &&
-    request.headers['content-type'] === 'application/json'
-}
-
-function respond(response: ServerResponse, status: number, value: unknown): void {
-  response.writeHead(status, {
-    'Content-Type': 'application/json',
-    'Cache-Control': 'no-store',
-    'X-Content-Type-Options': 'nosniff',
+function respond(status: number, value: unknown): Response {
+  return Response.json(value, {
+    status,
+    headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
   })
-  response.end(JSON.stringify(value))
 }
 
-async function readBody(request: IncomingMessage): Promise<unknown> {
-  const chunks: Buffer[] = []
-  let size = 0
-  for await (const chunk of request.iterator({ destroyOnReturn: false })) {
-    size += chunk.length
-    if (size > 64 * 1024) {
-      request.resume()
-      throw new Error('invalid-request')
-    }
-    chunks.push(chunk)
-  }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8'))
+async function readBody(request: Request): Promise<unknown> {
+  if (request.headers.get('content-type') !== 'application/json') throw new Error('invalid-request')
+  const body = await request.arrayBuffer()
+  if (body.byteLength > 64 * 1024) throw new Error('invalid-request')
+  return JSON.parse(new TextDecoder().decode(body))
 }
 
 export function mountSshProfiles(ctx: Context): void {
@@ -79,30 +62,32 @@ export function mountSshProfiles(ctx: Context): void {
       },
     })
   })
-  ctx.inject(['webServer'], (child) => {
-    child.effect(() => child.webServer.register({
-      kind: 'exact',
+  ctx.inject(['connection', 'webServer'], (child) => {
+    // The shared API carrier authenticates the browser and admits only the owner.
+    // Desktop forwards through this carrier and strips browser origin headers.
+    child.connection.fetch?.register({
       path: '/api/coding-suite/ssh-profiles',
-      async handler(request, response) {
-        if (!allowed(request, child.webServer.getOrigin())) {
-          respond(response, 403, { error: 'local-only' })
-          return
+      methods: ['POST'],
+      requestBody: 'buffered',
+      async fetch(request) {
+        if (!loopback(child.webServer.host) || child.connection.allowsRemoteAuthorities) {
+          return respond(403, { error: 'local-only' })
         }
         try {
-          respond(response, 200, await profiles.dispatch(await readBody(request)))
+          return respond(200, await profiles.dispatch(await readBody(request)))
         } catch (error) {
           // Validation errors may contain request data. Return only fixed codes.
           const code = error instanceof Error ? error.message : ''
           if (code === 'credentials-unavailable' || code === 'missing-profile') {
-            respond(response, 409, { error: code })
-          } else if (error instanceof SyntaxError || (error instanceof Error && error.name === 'ZodError') ||
-            code === 'invalid-request') {
-            respond(response, 400, { error: 'invalid-request' })
-          } else {
-            respond(response, 500, { error: 'storage-error' })
+            return respond(409, { error: code })
           }
+          if (error instanceof SyntaxError || (error instanceof Error && error.name === 'ZodError') ||
+            code === 'invalid-request') {
+            return respond(400, { error: 'invalid-request' })
+          }
+          return respond(500, { error: 'storage-error' })
         }
       },
-    }))
+    })
   })
 }

@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
-import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -24,29 +23,32 @@ test('SSH profile host route, conversation context, and credential boundaries', 
   }
   let route
   let context
-  const server = createServer((request, response) => route.handler(request, response))
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-  t.after(() => new Promise(resolve => server.close(resolve)))
-  const origin = 'http://127.0.0.1:' + server.address().port
+  const origin = 'http://127.0.0.1:3080'
   const host = {
     inject(names, setup) { setup(this) },
     effect(callback) { callback() },
     credentials,
     systemPrompt: { context: entry => { context = entry.text } },
-    webServer: { register: entry => { route = entry }, getOrigin: () => origin },
+    webServer: { host: '127.0.0.1' },
+    connection: {
+      allowsRemoteAuthorities: false,
+      fetch: { register: entry => { route = entry } },
+    },
   }
   mountSshProfiles(host)
+  assert.equal(route.path, '/api/coding-suite/ssh-profiles')
+  assert.deepEqual(route.methods, ['POST'])
+  assert.equal(route.requestBody, 'buffered')
   const call = async (data, headers = {}) => {
-    const response = await fetch(origin + '/api/coding-suite/ssh-profiles', {
+    // The authenticated Desktop carrier strips Origin and Sec-Fetch-Site.
+    const response = await route.fetch(new Request(origin + route.path, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        'sec-fetch-site': 'same-origin',
-        origin,
         ...headers,
       },
       body: JSON.stringify(data),
-    })
+    }))
     assert.equal(response.headers.get('cache-control'), 'no-store')
     return { status: response.status, body: await response.json() }
   }
@@ -54,8 +56,14 @@ test('SSH profile host route, conversation context, and credential boundaries', 
     name: 'Deploy', mode: 'host', address: 'example.com', user: 'deploy', port: 22,
     path: '/srv/my-service', service: 'my-service', notes: 'Staging',
   }
-  assert.equal((await call({ action: 'list' }, { origin: 'https://example.com' })).status, 403)
-  assert.equal((await call({ action: 'list' }, { 'sec-fetch-site': 'cross-site' })).status, 403)
+  assert.equal((await call({ action: 'list' })).status, 200)
+  host.connection.allowsRemoteAuthorities = true
+  assert.deepEqual(await call({ action: 'list' }), { status: 403, body: { error: 'local-only' } })
+  host.connection.allowsRemoteAuthorities = false
+  host.webServer.host = '0.0.0.0'
+  assert.equal((await call({ action: 'list' })).status, 403)
+  host.webServer.host = '127.0.0.1'
+  assert.equal((await call({ action: 'list' }, { 'content-type': 'text/plain' })).status, 400)
   assert.equal((await call({ action: 'save', fields: { ...fields, address: '-oProxyCommand' } })).status, 400)
   const { body: { id } } = await call({ action: 'save', fields })
   const { body: { id: other } } = await call({
