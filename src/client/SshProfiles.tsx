@@ -5,7 +5,7 @@ import type { SshFields, SshOperation, SshView } from '../ssh-profiles.ts'
 
 const SSH_UPDATED = 'coding-suite:ssh-updated'
 const emptySshProfile: SshFields = {
-  name: '', mode: 'host', address: '', user: '', port: 22, path: '', service: '', notes: '',
+  name: '', mode: 'host', address: '', user: '', port: 22, notes: '',
 }
 
 const SSH_FORM_STYLE = `
@@ -188,7 +188,8 @@ export function SshPanelContent({ t, sessionId }: SshProps) {
 
 export function SshManager({ t, sessionId }: SshProps) {
   const { view, error, busy, run, refresh } = useSshProfiles(sessionId)
-  const [edit, setEdit] = useState<{ id?: string; fields: SshFields }>()
+  const [edit, setEdit] = useState<{ id?: string; fields: SshFields; password?: string }>()
+  const [visiblePassword, setVisiblePassword] = useState<string>()
   const [remove, setRemove] = useState<string>()
   const current = view?.profiles.find(item => item.id === edit?.id)
   const update = (field: Partial<SshFields>) => {
@@ -196,12 +197,25 @@ export function SshManager({ t, sessionId }: SshProps) {
   }
   const fields = edit?.fields
 
+  function openEditor(next?: typeof edit) {
+    setVisiblePassword(undefined)
+    setEdit(next)
+  }
+
+  async function revealPassword(id: string): Promise<string> {
+    const { password } = await sshRequest<{ password: string | null }>({ action: 'reveal', id })
+    if (password === null) throw new Error('missing-profile')
+    return password
+  }
+
   function save(event: FormEvent) {
     event.preventDefault()
     if (!edit || busy) return
     void run(async () => {
-      const { id } = await sshRequest<{ id: string }>({ action: 'save', ...edit })
-      setEdit({ ...edit, id })
+      const { id } = await sshRequest<{ id: string }>({
+        action: 'save', id: edit.id, fields: edit.fields, password: edit.password || undefined,
+      })
+      openEditor({ id, fields: edit.fields })
     })
   }
 
@@ -213,7 +227,7 @@ export function SshManager({ t, sessionId }: SshProps) {
       {sessionId && view.profiles.length > 0 && <p>{t('sshContextHelp')}</p>}
       <button className="dsh-ssh-add" type="button" disabled={busy} onClick={() => {
         setRemove(undefined)
-        setEdit({ fields: emptySshProfile })
+        openEditor({ fields: emptySshProfile })
       }}>{t('sshAdd')}</button>
       {view.profiles.length === 0 && <p>{t('sshEmpty')}</p>}
       {view.profiles.map(({ id, hasPassword: _, ...item }) => <div key={id}
@@ -230,19 +244,19 @@ export function SshManager({ t, sessionId }: SshProps) {
         </label> : <span className="dsh-ssh-summary">{item.name} · {item.address}</span>}
         <button type="button" disabled={busy} onClick={() => {
           setRemove(undefined)
-          setEdit({ id, fields: item })
+          openEditor({ id, fields: item })
         }}>{t('sshEdit')}</button>
         {remove === id ? <>
           <button type="button" disabled={busy} onClick={() => void run(async () => {
             await sshRequest({ action: 'delete', id })
-            if (edit?.id === id) setEdit(undefined)
+            if (edit?.id === id) openEditor()
             setRemove(undefined)
           })}>{t('sshConfirmDelete')}</button>
           <button type="button" disabled={busy} onClick={() => setRemove(undefined)}>{t('sshCancel')}</button>
         </> : <button type="button" disabled={busy} onClick={() => setRemove(id)}>{t('sshDelete')}</button>}
       </div>)}
     </div>}
-    {fields && <form onSubmit={save}>
+    {edit && fields && <form onSubmit={save}>
       <fieldset disabled={busy}>
         <legend>{edit?.id ? t('sshEdit') : t('sshAdd')}</legend>
         <label className="dsh-ssh-field"><span>{t('sshName')}</span><input required maxLength={100} value={fields.name}
@@ -263,74 +277,35 @@ export function SshManager({ t, sessionId }: SshProps) {
               if (!fields.port) update({ port: 22 })
             }} /></label>
         </>}
-        <label className="dsh-ssh-field"><span>{t('sshPath')}</span><input maxLength={1000} value={fields.path}
-          onChange={e => update({ path: e.currentTarget.value })} /></label>
-        <label className="dsh-ssh-field"><span>{t('sshService')}</span><input maxLength={300} value={fields.service}
-          onChange={e => update({ service: e.currentTarget.value })} /></label>
+        {view?.passwordsAvailable ? <>
+          <label className="dsh-ssh-field"><span>{t('sshPassword')}</span>
+            <input type="password" autoComplete="new-password" maxLength={4096} value={edit.password ?? ''}
+              placeholder={current?.hasPassword ? t('sshKeepPassword') : undefined}
+              onChange={event => setEdit({ ...edit, password: event.currentTarget.value })} />
+          </label>
+          {current?.hasPassword && <div className="dsh-ssh-actions">
+            <button type="button" onClick={() => {
+              if (visiblePassword !== undefined) setVisiblePassword(undefined)
+              else void run(async () => setVisiblePassword(await revealPassword(current.id)), false)
+            }}>{t(visiblePassword === undefined ? 'sshShow' : 'sshHide')}</button>
+            <button type="button" onClick={() => void run(async () => {
+              await navigator.clipboard.writeText(await revealPassword(current.id))
+            }, false)}>{t('sshCopy')}</button>
+            <button type="button" onClick={() => void run(async () => {
+              await sshRequest({ action: 'password', id: current.id, value: null })
+              setVisiblePassword(undefined)
+              setEdit({ ...edit, password: undefined })
+            })}>{t('sshClear')}</button>
+          </div>}
+          {visiblePassword !== undefined && <code style={{ overflowWrap: 'anywhere' }}>{visiblePassword}</code>}
+        </> : <p>{t('sshVaultUnavailable')}</p>}
         <label className="dsh-ssh-field"><span>{t('sshNotes')}</span><textarea maxLength={4000} rows={3} value={fields.notes}
           onChange={e => update({ notes: e.currentTarget.value })} /></label>
         <div className="dsh-ssh-actions">
           <button type="submit">{t('sshSave')}</button>
-          <button type="button" onClick={() => setEdit(undefined)}>{t('sshClose')}</button>
+          <button type="button" onClick={() => openEditor()}>{t('sshClose')}</button>
         </div>
       </fieldset>
     </form>}
-    {current && view && <SshPassword key={current.id} id={current.id} configured={current.hasPassword}
-      available={view.passwordsAvailable} t={t} run={run} busy={busy} />}
   </div>
-}
-
-function SshPassword({ id, t, configured, available, busy, run }: PropsLocale<'mattSkillLauncher'> & {
-  id: string
-  configured: boolean
-  available: boolean
-  busy: boolean
-  run: (task: () => Promise<void>, changed?: boolean) => Promise<void>
-}) {
-  const [password, setPassword] = useState('')
-  const [visible, setVisible] = useState<string>()
-  if (!available) return <p>{t('sshVaultUnavailable')}</p>
-
-  async function reveal(): Promise<string> {
-    const { password } = await sshRequest<{ password: string | null }>({ action: 'reveal', id })
-    if (password === null) throw new Error('missing-profile')
-    return password
-  }
-
-  return <fieldset disabled={busy}>
-    <legend>{t('sshPassword')}</legend>
-    <form onSubmit={event => {
-      event.preventDefault()
-      if (password) void run(async () => {
-        await sshRequest({ action: 'password', id, value: password })
-        setPassword('')
-        setVisible(undefined)
-      })
-    }}>
-      <label className="dsh-ssh-field"><span>{t('sshPassword')}</span>
-        <input type="password" autoComplete="new-password"
-          maxLength={4096} value={password} onChange={event => setPassword(event.currentTarget.value)} />
-      </label>
-      <div className="dsh-ssh-actions">
-        <button type="submit" disabled={!password}>{t('sshSavePassword')}</button>
-      </div>
-    </form>
-    {configured && <>
-      <div className="dsh-ssh-actions">
-        <button type="button" onClick={() => {
-          if (visible !== undefined) setVisible(undefined)
-          else void run(async () => setVisible(await reveal()), false)
-        }}>{t(visible === undefined ? 'sshShow' : 'sshHide')}</button>
-        <button type="button" onClick={() => void run(async () => {
-          await navigator.clipboard.writeText(await reveal())
-        }, false)}>{t('sshCopy')}</button>
-        <button type="button" onClick={() => void run(async () => {
-          await sshRequest({ action: 'password', id, value: null })
-          setVisible(undefined)
-          setPassword('')
-        })}>{t('sshClear')}</button>
-      </div>
-      {visible !== undefined && <p><code style={{ overflowWrap: 'anywhere' }}>{visible}</code></p>}
-    </>}
-  </fieldset>
 }

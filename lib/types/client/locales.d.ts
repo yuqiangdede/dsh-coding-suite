@@ -17,12 +17,10 @@ export declare const zh: {
     readonly sshAlias: "SSH 别名";
     readonly sshUser: "用户名";
     readonly sshPort: "端口";
-    readonly sshPath: "运行路径";
-    readonly sshService: "服务名称";
     readonly sshNotes: "备注";
     readonly sshSave: "保存服务器";
     readonly sshPassword: "SSH 登录密码";
-    readonly sshSavePassword: "保存密码";
+    readonly sshKeepPassword: "留空保留现有密码";
     readonly sshShow: "查看密码";
     readonly sshHide: "隐藏密码";
     readonly sshCopy: "复制密码";

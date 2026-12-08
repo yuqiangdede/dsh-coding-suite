@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -65,12 +65,12 @@ test('SSH profile host route, conversation context, and credential boundaries', 
   host.webServer.host = '127.0.0.1'
   assert.equal((await call({ action: 'list' }, { 'content-type': 'text/plain' })).status, 400)
   assert.equal((await call({ action: 'save', fields: { ...fields, address: '-oProxyCommand' } })).status, 400)
-  const { body: { id } } = await call({ action: 'save', fields })
+  const password = '  test-only-secret  '
+  const { status: saveStatus, body: { id } } = await call({ action: 'save', fields, password })
+  assert.equal(saveStatus, 200)
   const { body: { id: other } } = await call({
     action: 'save', fields: { ...fields, name: 'QA', mode: 'alias', address: 'qa-box', notes: '' },
   })
-  const password = '  test-only-secret  '
-  assert.equal((await call({ action: 'password', id, value: password })).status, 200)
   assert.equal((await call({ action: 'reveal', id })).body.password, password)
   const select = (sessionId, id, enabled = true) => call({ action: 'select', sessionId, id, enabled })
   await Promise.all([select('conversation-a', id), select('conversation-a', other), select('conversation-b', other)])
@@ -79,25 +79,43 @@ test('SSH profile host route, conversation context, and credential boundaries', 
   assert.match(text('conversation-b'), /QA/)
   assert.doesNotMatch(text('conversation-b'), /Deploy/)
   assert.doesNotMatch(text('conversation-a'), /test-only-secret/)
+  assert.doesNotMatch(text('conversation-a'), /\/srv\/my-service|Working directory/)
   assert.equal(text('conversation-c'), '')
   assert.equal(context({}), '')
   const { body: list } = await call({ action: 'list', sessionId: 'conversation-a' })
   assert.deepEqual(new Set(list.selected), new Set([id, other]))
   assert.equal(list.profiles[0].hasPassword, true)
   assert.doesNotMatch(JSON.stringify(list), /test-only-secret/)
-  const saved = await readFile(join(home, 'coding-suite', 'ssh-profiles.json'), 'utf8')
+  const filename = join(home, 'coding-suite', 'ssh-profiles.json')
+  const saved = await readFile(filename, 'utf8')
   assert.doesNotMatch(saved, /test-only-secret/)
+  assert.doesNotMatch(saved, /"path"|"service"/)
 
   await call({ action: 'save', id, fields: { ...fields, name: 'Renamed' } })
   assert.match(text('conversation-a'), /Renamed/)
   assert.equal((await call({ action: 'reveal', id })).body.password, password)
+  const legacy = JSON.parse(await readFile(filename, 'utf8'))
+  Object.assign(legacy.profiles[0], { path: '/legacy', service: 'legacy-service' })
+  await writeFile(filename, JSON.stringify(legacy))
   mountSshProfiles(host)
-  await call({ action: 'list' })
+  const reloaded = await call({ action: 'list' })
+  assert.equal(reloaded.status, 200)
+  assert.equal('path' in reloaded.body.profiles[0], false)
+  assert.equal('service' in reloaded.body.profiles[0], false)
   assert.match(text('conversation-a'), /Renamed/)
   await select('conversation-a', other, false)
   assert.doesNotMatch(text('conversation-a'), /QA/)
 
-  await call({ action: 'password', id, value: 'new-password' })
+  const beforeFailedSave = await readFile(filename)
+  await rm(filename)
+  await mkdir(filename)
+  assert.equal((await call({ action: 'save', id, fields, password: 'failed-password' })).status, 500)
+  assert.equal((await call({ action: 'reveal', id })).body.password, password)
+  assert.match(text('conversation-a'), /Renamed/)
+  await rm(filename, { recursive: true })
+  await writeFile(filename, beforeFailedSave)
+
+  assert.equal((await call({ action: 'save', id, fields, password: 'new-password' })).status, 200)
   assert.equal((await call({ action: 'reveal', id })).body.password, 'new-password')
   await call({ action: 'password', id, value: null })
   assert.equal((await call({ action: 'reveal', id })).body.password, null)
