@@ -76,7 +76,9 @@ export class SshProfiles {
   dispatch(input: unknown): Promise<unknown> {
     const result = this.tail.then(() => {
       if (this.loadError) throw new Error('storage-error')
-      return this.apply(operation.parse(input))
+      const parsed = operation.safeParse(input)
+      if (!parsed.success) throw new Error('invalid-request')
+      return this.apply(parsed.data)
     })
     this.tail = result.then(() => {}, () => {})
     return result

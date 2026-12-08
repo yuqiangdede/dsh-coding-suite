@@ -39,7 +39,7 @@ test('SSH profile host route, conversation context, and credential boundaries', 
   assert.equal(route.path, '/api/coding-suite/ssh-profiles')
   assert.deepEqual(route.methods, ['POST'])
   assert.equal(route.requestBody, 'buffered')
-  const call = async (data, headers = {}) => {
+  const call = async (data, headers = {}, body = JSON.stringify(data)) => {
     // The authenticated Desktop carrier strips Origin and Sec-Fetch-Site.
     const response = await route.fetch(new Request(origin + route.path, {
       method: 'POST',
@@ -47,7 +47,7 @@ test('SSH profile host route, conversation context, and credential boundaries', 
         'content-type': 'application/json',
         ...headers,
       },
-      body: JSON.stringify(data),
+      body,
     }))
     assert.equal(response.headers.get('cache-control'), 'no-store')
     return { status: response.status, body: await response.json() }
@@ -64,9 +64,19 @@ test('SSH profile host route, conversation context, and credential boundaries', 
   assert.equal((await call({ action: 'list' })).status, 403)
   host.webServer.host = '127.0.0.1'
   assert.equal((await call({ action: 'list' }, { 'content-type': 'text/plain' })).status, 400)
+  assert.deepEqual(await call(null, {}, '{'), { status: 400, body: { error: 'invalid-request' } })
   assert.equal((await call({ action: 'save', fields: { ...fields, address: '-oProxyCommand' } })).status, 400)
   const password = '  test-only-secret  '
-  const { status: saveStatus, body: { id } } = await call({ action: 'save', fields, password })
+  const screenshotFields = { ...fields, name: '1.1.1.1', address: '1.1.1.1', user: 'root', notes: '' }
+  const modifyRecord = credentials.modifyRecord
+  credentials.modifyRecord = async () => { throw new SyntaxError('Credential storage parse failed') }
+  assert.deepEqual(await call({ action: 'save', fields: screenshotFields, password }), {
+    status: 500, body: { error: 'storage-error' },
+  })
+  credentials.modifyRecord = modifyRecord
+  const { status: saveStatus, body: { id } } = await call({
+    action: 'save', fields: { ...screenshotFields, name: fields.name }, password,
+  }, { 'content-type': 'application/json; charset=UTF-8' })
   assert.equal(saveStatus, 200)
   const { body: { id: other } } = await call({
     action: 'save', fields: { ...fields, name: 'QA', mode: 'alias', address: 'qa-box', notes: '' },
