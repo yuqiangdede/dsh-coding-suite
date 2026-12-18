@@ -11,6 +11,31 @@
     "assets/skills/_shared/DOCUMENT_AUTHORITY.md",
     "docs/agents/document-layout.md"
   ],
+  "adaptations": [
+    {
+      "date": "2026-12-18",
+      "category": "参考改写",
+      "provider": "用户指定的个人 Codex Skill，由本次会话生成",
+      "source": "~/.codex/skills/jdk21-spring7-migration/",
+      "upstreamVersion": "无独立版本，以各文件 SHA-256 为准",
+      "license": "未知，用户要求接入现有按钮，独立许可凭据待确认",
+      "baseline": "ee8d6cd22d72b034219db4e3d34526b0c19ec9e5",
+      "sources": [
+        {
+          "upstreamPath": "SKILL.md",
+          "upstreamSha256": "deb15610581c80f4924cf626ac8824e1facd55d4a72119e839a53ebf7cfcfeb4",
+          "localPaths": ["assets/skills/spring7-boot4-upgrade/SKILL.md", "src/client/actions.ts#spring7-upgrade", "src/client/locales.ts#spring7-upgrade"],
+          "changes": "接入版本核查、分级清单、IPMC 条件路由和中英接收指令，沿用旧按钮确认流程及项目产物布局。"
+        },
+        {
+          "upstreamPath": "references/verification.md",
+          "upstreamSha256": "05b2c2c1c795d3dc5a1fd4c3d2053f1be4d7be15930ffd9686464d39d834cba7",
+          "localPaths": ["assets/skills/spring7-boot4-upgrade/references/verification.md"],
+          "changes": "适配工具执行确认、证据落盘和全量制品验收。官方资料仅链接，版本在使用时核验。"
+        }
+      ]
+    }
+  ],
   "assets": [
     {
       "localPath": "assets/skills/spring7-boot4-upgrade/references/compatibility-matrix.md",

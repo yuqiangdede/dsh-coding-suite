@@ -17,7 +17,7 @@ test('Spring7 upgrade resources have valid metadata and resolvable local referen
   assert.equal(metadata.name, 'spring7-boot4-upgrade')
   assert.ok(metadata.description.length > 20)
   const references = readdirSync(join(skillRoot, 'references'))
-  assert.equal(references.length, 2)
+  assert.ok(references.includes('verification.md'))
   for (const name of references) {
     assert.ok(entry.includes(`references/${name}`), name)
     assert.ok(readFileSync(join(skillRoot, 'references', name), 'utf8').trim().length > 100)
@@ -44,6 +44,9 @@ test('shipped provider loads Spring7 upgrade with its resource directory and sha
   assert.equal(loaded.invocation.userInvocable, true)
   assert.equal(loaded.invocation.modelInvocable, true)
   assert.ok(loaded.content.includes('references/compatibility-matrix.md'))
+  assert.ok(loaded.content.includes('references/verification.md'))
+  assert.ok(loaded.content.includes('docs/jdk21-spring7-migration-checklist.md'))
+  assert.ok(loaded.content.includes('ID | 优先级 | 状态 | 仓库证据 | 目标改动 | 前置条件 | 验收方式'))
   const routing = readFileSync(join(root, 'assets/skills/_shared/ARTIFACT_LAYOUT.md'), 'utf8').trim()
   assert.ok(loaded.content.endsWith(routing))
 })
@@ -62,6 +65,17 @@ test('saved actions retain customization and offer the missing Spring7 upgrade p
   assert.equal(filled[0].prompt, '用户自己的提示词')
 })
 
+test('only the exact previous Spring7 preset adopts the JDK 21 prompt', () => {
+  const action = DEFAULT_ACTIONS.find(a => a.id === 'spring7-upgrade')
+  const old = { ...action, enabled: false, order: 73, prompt: '为当前工程规划 Spring Framework 7 升级，Spring Boot 工程适用时迁移至 Boot 4。先读取项目规则、文档布局和知识索引，只读识别实际版本、依赖与部署方式；先展示目标版本依据、逐文件改动位置、分阶段方案、风险、验证及回滚方法，等待人工明确确认后再开始升级。即使要求直接升级也先展示方案并确认；实质范围变化重新确认。确认后逐阶段迁移并验证，失败停止，恢复时核对确认记录与 Git 差异，产物遵循项目登记的任务工作区。\n\n输入：{工程路径、当前版本和目标范围；先出方案，确认后升级}' }
+  const reload = value => parseActions(encodeActions([value]))[0]
+  assert.match(action.prompt, /JDK 21.*Spring Framework 7.*BOM/)
+  assert.deepEqual(reload(old), { ...old, prompt: action.prompt })
+  for (const custom of [{ ...old, prompt: old.prompt + '仅检查依赖' }, { ...old, skillId: 'custom-upgrade' }]) {
+    assert.deepEqual(reload(custom), custom)
+  }
+})
+
 test('upgrade preset and receiving instructions require a reviewed plan and human confirmation', async () => {
   const { LAUNCHER_GROUPS, actionsForGroup, defaultLauncherLayout } = await import('../src/client/launcher-layout.ts')
   const { presentDefaultActions } = await import('../src/client/actions.ts')
@@ -73,9 +87,9 @@ test('upgrade preset and receiving instructions require a reviewed plan and huma
   for (const phrase of ['只读识别', '逐文件改动位置', '等待人工明确确认后', '回滚', '实质范围变化重新确认']) assert.ok(action.prompt.includes(phrase), phrase)
   assert.match(receivingInstructions[action.id][0], /等待人工明确确认后/)
   assert.match(receivingInstructions[action.id][1], /Wait for explicit human confirmation/)
-  const ids = [...LAUNCHER_GROUPS.find(g => g.id === 'development').actionIds]
+  const ids = [...LAUNCHER_GROUPS.find(g => g.id === 'others').actionIds]
   assert.equal(ids[ids.indexOf(action.id) + 1], 'tdd')
-  assert.equal(actionsForGroup('development', DEFAULT_ACTIONS, defaultLauncherLayout(DEFAULT_ACTIONS)).filter(a => a.id === action.id).length, 1)
+  assert.equal(actionsForGroup('others', DEFAULT_ACTIONS, defaultLauncherLayout(DEFAULT_ACTIONS)).filter(a => a.id === action.id).length, 1)
   const skill = readFileSync(join(skillRoot, 'SKILL.md'), 'utf8')
   for (const phrase of ['等待人工确认', '已明确确认的范围可继续执行', '`resume` 必须核对已有确认记录', 'docs/_work/<task-id>/', '正式交付文档复用原权威路径']) assert.ok(skill.includes(phrase), phrase)
   assert.ok(!skill.includes('所有报告写入项目内'))
