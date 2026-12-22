@@ -526,3 +526,8 @@ ACTION:xlsx 与 SKILL:markdown-to-xlsx：根据用户要求参照仓库 MD转Wor
 ### 2026-11-10 升级 Spring7 按钮与内置 Skill
 
 来源为用户提供的 `spring7-boot4-upgrade-skill.zip`，经用户确认本地适配。作者、原包版本与许可均未知，未将项目 MIT 推断为附件许可。三个附件资源、按钮提示词及中英接收指令的来源、固定指纹、原始基线和修改说明见 [逐项来源清单](../../../assets/skills/spring7-boot4-upgrade/source-manifest.json)。保留分阶段迁移流程，新增方案人工确认、恢复范围校验、项目产物路由与执行授权约束。功能约定见 [升级 Spring7](../requirements/spring7-upgrade.md)。
+
+
+## 转成 Visio（用户已确认）
+
+ACTION:visio（含按钮提示词、输入提示）、SKILL:diagram-to-visio（SKILL.md）和配套脚本 scripts/convert.py、scripts/vsdx.py 均按本次用户需求在仓库内原创，未引入外部 Skill 或提示词。个人作者未知，许可沿用项目 MIT。

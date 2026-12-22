@@ -489,5 +489,5 @@ const requirementActionIds = new Set([
   'product-prd-pages', 'product-consistency-gate', 'product-image-prompt',
 ])
 
-const documentActions = new Set(['api-docs', 'requirements', 'overview', 'outline', 'database', 'doc-merge', 'docx', 'xlsx'])
+const documentActions = new Set(['api-docs', 'requirements', 'overview', 'outline', 'database', 'doc-merge', 'docx', 'xlsx', 'visio'])
 const codeActions = new Set(['execute', 'bug', 'tdd', 'review-fix'])

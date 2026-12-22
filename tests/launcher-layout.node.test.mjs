@@ -10,9 +10,9 @@ test('six group IDs, defaults, and ordered button references', () => {
   assert.deepEqual(Object.entries(layout.visibleGroups), [
     ['common', true], ['requirements-analysis', true], ['requirements-management', true], ['development', true], ['documents', false], ['others', false],
   ])
-  assert.deepEqual(LAUNCHER_GROUPS.map(g => g.actionIds.length), [11, 3, 12, 11, 20])
+  assert.deepEqual(LAUNCHER_GROUPS.map(g => g.actionIds.length), [11, 3, 12, 12, 20])
   assert.deepEqual(actionsForGroup('common', DEFAULT_ACTIONS, layout).map(a => a.id), [...DEFAULT_COMMON_IDS])
-  assert.equal(actionsForGroup('documents', DEFAULT_ACTIONS, layout).length, 11)
+  assert.equal(actionsForGroup('documents', DEFAULT_ACTIONS, layout).length, 12)
   const others = actionsForGroup('others', DEFAULT_ACTIONS, layout).map(a => a.id)
   assert.equal(others.length, 20)
   assert(!others.includes('initialize'))
