@@ -253,14 +253,49 @@ export function createHistoryMatcher(actions: readonly ActionSignature[]): (text
 export function conversationHistory(view: unknown, actions: readonly ActionSignature[], match = createHistoryMatcher(actions)): HistoryEntry[] {
   const snapshot = record(view)
   if (!snapshot) return []
-  const legacy = record(snapshot.legacy)
-  const values = [legacy?.nodes, snapshot.items, snapshot.entries, snapshot.messages].find(Array.isArray)
-  const messages = keyedUserMessages(snapshot) ?? (Array.isArray(values) ? legacyUserMessages(values) : [])
-  return messages.map(({ text, key }) => ({
+  return historyMessages(snapshot).map(({ text, key }) => ({
     ...match(text),
     ...(key === undefined ? {} : { key }),
     text,
   }))
+}
+
+function historyMessages(snapshot: Record<string, unknown>): HistoryMessage[] {
+  const keyed = keyedUserMessages(snapshot)
+  if (keyed) return keyed
+  const values = [record(snapshot.legacy)?.nodes, snapshot.items, snapshot.entries, snapshot.messages].find(Array.isArray)
+  return Array.isArray(values) ? legacyUserMessages(values) : []
+}
+
+/** Keep only the last visible snapshot per launcher and action configuration.
+ * Text is checked even for keyed rows because edits and other sessions may reuse keys.
+ */
+export function createHistoryReader(actions: readonly ActionSignature[], match = createHistoryMatcher(actions)) {
+  let previous: HistoryEntry[] = []
+  return (view: unknown): HistoryEntry[] => {
+    const snapshot = record(view)
+    const messages = snapshot ? historyMessages(snapshot) : []
+    let next: HistoryEntry[] | undefined
+    let byKey: Map<string | undefined, HistoryEntry> | undefined
+    for (let i = 0; i < messages.length; i++) {
+      const { key, text } = messages[i]
+      let old: HistoryEntry | undefined = previous[i]
+      if (old?.text === text && old.key === key) {
+        next?.push(old)
+        continue
+      }
+      next ??= previous.slice(0, i)
+      if (key !== undefined && (old || byKey) && old?.key !== key) {
+        byKey ??= new Map(previous.map(entry => [entry.key, entry]))
+        old = byKey.get(key)
+      }
+      next.push(old && old.key === key && old.text === text ? old :
+        { ...match(text), ...(key === undefined ? {} : { key }), text })
+    }
+    if (next) previous = next
+    else if (messages.length !== previous.length) previous = previous.slice(0, messages.length)
+    return previous
+  }
 }
 
 /** Defect evidence naming a severity or a file/line beside the problem. */

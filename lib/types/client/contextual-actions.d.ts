@@ -67,6 +67,10 @@ export declare function createHistoryMatcher(actions: readonly ActionSignature[]
  * @returns One entry per sent user message, newest last.
  */
 export declare function conversationHistory(view: unknown, actions: readonly ActionSignature[], match?: (text: string) => HistoryAttribution): HistoryEntry[];
+/** Keep only the last visible snapshot per launcher and action configuration.
+ * Text is checked even for keyed rows because edits and other sessions may reuse keys.
+ */
+export declare function createHistoryReader(actions: readonly ActionSignature[], match?: (text: string) => HistoryAttribution): (view: unknown) => HistoryEntry[];
 /**
  * Attribute a request to the button that inserted it.
  * @param text - Request text before any inserted context excerpt.

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import { DEFAULT_ACTIONS, DIAGNOSTIC_MODES, REQUIREMENTS_HTML_PROMPT, parseActions, actionErrorKey, presentDefaultActions, displayOrder, type CodingAction } from './actions.ts'
 import type { LauncherInjected } from './index.ts'
-import { chatEntries, createHistoryMatcher, conversationHistory, recommend, withEvidence } from './contextual-actions.ts'
+import { chatEntries, createHistoryReader, recommend, withEvidence } from './contextual-actions.ts'
 import { LAUNCHER_GROUPS, actionsForGroup, defaultLauncherLayout, fittedActionCount, parseLauncherLayout, type GroupId } from './launcher-layout.ts'
 import css from './Launcher.module.css'
 type Props = PropsRuntime<'conversation.input.dock'> & PropsLocale<'mattSkillLauncher'> & InjectFace<LauncherInjected>
@@ -65,18 +65,8 @@ function displayLabel(a: CodingAction): string {
   return a.label
 }
 
-export function Launcher({
-  useInput, useConversation, useSession, useProjection, inputActions, useActionForm, fetchSkillNames,
-  saveLayout, todoStaleMs, t,
-}: Props) {
-  const snapshot = useActionForm(x => x)
-  const plainInput = useInput(x => x.phase === 'plain')
-  const hasDraft = useInput(x => x.draft.length > 0)
-  const draftStartsWithCommand = useInput(x => x.draft.startsWith('/'))
-  const hasAttachments = useInput(x => x.attachmentIds.length > 0)
-  const chat = useConversation(x => x.views.get('chat'))
-  const sessionRunning = useSession(x => x.running)
-  const commandLock = useRef(false)
+function TodoWarning({ useProjection, sessionRunning, todoStaleMs, t }:
+  Pick<Props, 'useProjection' | 'todoStaleMs' | 't'> & { sessionRunning: boolean }) {
   const todos = useProjection('todos')
   const planSignature = JSON.stringify(todos ?? [])
   const planOpen = todos?.some(todo => todo.status !== 'completed') ?? false
@@ -95,6 +85,26 @@ export function Launcher({
   const unchangedMs = Date.now() - planChangedAt
   const planMayBeStale = watching && unchangedMs >= todoStaleMs
   const unchangedMinutes = Math.ceil(unchangedMs / 60000)
+  if (!watching) return null
+  return <div className={`${css.progressWarning} ${planMayBeStale ? css.progressWarningActive : ''}`} role="status">
+      {planMayBeStale ? t('todoStale').replace('{minutes}', String(unchangedMinutes)) : null}
+    </div>
+}
+
+export function Launcher({
+  useInput, useConversation, useSession, useProjection, inputActions, useActionForm, fetchSkillNames,
+  saveLayout, todoStaleMs, t,
+}: Props) {
+  const snapshot = useActionForm(x => x)
+  const plainInput = useInput(x => x.phase === 'plain')
+  const hasDraft = useInput(x => x.draft.length > 0)
+  const draftStartsWithCommand = useInput(x => x.draft.startsWith('/'))
+  const hasAttachments = useInput(x => x.attachmentIds.length > 0)
+  const chat = useConversation(x => x.views.get('chat'))
+  const sessionRunning = useSession(x => x.running)
+  const todoWarning = useMemo(() => <TodoWarning useProjection={useProjection} sessionRunning={sessionRunning}
+    todoStaleMs={todoStaleMs} t={t} />, [useProjection, sessionRunning, todoStaleMs, t])
+  const commandLock = useRef(false)
   const [historyExpanded, setHistoryExpanded] = useState(false)
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({})
   // Measured per-row button budget; absent entries keep the fixed fallback.
@@ -143,8 +153,8 @@ export function Launcher({
   // Buttons travel with their own prompt, so the request can be attributed by id
   // instead of guessing the stage from keywords inside that prompt.
   const entries = useMemo(() => sessionRunning ? [] : chatEntries(chat), [chat, sessionRunning])
-  const matchHistory = useMemo(() => createHistoryMatcher(actions), [actions])
-  const history = useMemo(() => conversationHistory(chat, actions, matchHistory), [chat, actions, matchHistory])
+  const readHistory = useMemo(() => createHistoryReader(actions), [actions])
+  const history = useMemo(() => readHistory(chat), [chat, readHistory])
   const latestReply = !sessionRunning && entries.at(-1)?.role === 'assistant' ? entries.at(-1)?.text : ''
   const initializeAction = DEFAULT_ACTIONS.find(action => action.id === 'initialize')!
   const recommendation = useMemo(() => recommend(entries, sessionRunning, enabledActions), [entries, sessionRunning, enabledActions])
@@ -523,9 +533,7 @@ export function Launcher({
       </div>
     </div>}
     {visibleRecommendation && <div className={css.hint} aria-live="polite">{t('recommendationHint').replace('{actions}', recommendedActions.map(displayLabel).join(t('recommendationSeparator'))).replace('{reason}', t(visibleRecommendation.reason))}</div>}
-    {watching && <div className={`${css.progressWarning} ${planMayBeStale ? css.progressWarningActive : ''}`} role="status">
-      {planMayBeStale ? t('todoStale').replace('{minutes}', String(unchangedMinutes)) : null}
-    </div>}
+    {todoWarning}
     {(invalid || notice) && <div className={css.notice} role="alert">{invalid ? t('invalid') + invalid : notice}</div>}
   </div>
 }

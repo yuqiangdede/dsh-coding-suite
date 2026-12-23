@@ -43,6 +43,13 @@ interface FolderTargets {
   tree: HTMLElement | null
 }
 
+function clearPlacement(element: HTMLElement) {
+  element.removeAttribute('data-dsh-csf-placed')
+  element.removeAttribute('data-dsh-csf-hidden')
+  element.style.removeProperty('--dsh-csf-order')
+  element.style.removeProperty('--dsh-csf-indent')
+}
+
 function attachFolderTargets(update: (targets: FolderTargets | null) => void): () => void {
   const toolbar = document.createElement('span')
   const controls = document.createElement('div')
@@ -56,12 +63,21 @@ function attachFolderTargets(update: (targets: FolderTargets | null) => void): (
     frame = 0
     const header = document.querySelector<HTMLElement>('[data-sidebar-workspace-header]')
     const area = header?.parentElement?.querySelector<HTMLElement>('[data-sidebar-list-area]')
+    observer.disconnect()
     if (!header || !area) {
+      observer.observe(document.body, { childList: true, subtree: true })
       if (current !== null) {
         current = null
         update(null)
       }
       return
+    }
+    // Watch descendants only inside the sidebar. Direct ancestor changes
+    // catch a replaced sidebar even when the entire host shell remounts.
+    const sidebar = header.parentElement!
+    observer.observe(sidebar, { childList: true, subtree: true })
+    for (let parent = sidebar.parentElement; parent; parent = parent.parentElement) {
+      observer.observe(parent, { childList: true })
     }
     const found = area.querySelector<HTMLElement>('[role="tree"]')
     const sectionCount = found ? Array.from(found.children).filter(section =>
@@ -78,8 +94,9 @@ function attachFolderTargets(update: (targets: FolderTargets | null) => void): (
     }
   }
   const queue = () => { if (!frame) frame = requestAnimationFrame(sync) }
-  const observer = new MutationObserver(queue)
-  observer.observe(document.body, { childList: true, subtree: true })
+  const observer = new MutationObserver(records => {
+    if (records.some(({ target }) => !toolbar.contains(target) && !controls.contains(target) && !folders.contains(target))) queue()
+  })
   sync()
   return () => {
     observer.disconnect()
@@ -316,36 +333,54 @@ export function WorkspaceFoldersSidebar({ t, wide, useWorkspaces }: SidebarFolde
       }
     }
   }, [wide, tree, header, settings.tree, workspacePlacement, change])
+  const layoutTree = wide && folderOptions.length ? tree : null
+  const placed = useRef(new Set<HTMLElement>())
   useLayoutEffect(() => {
-    if (!wide || !tree || folderOptions.length === 0) return
-    const touched = new Set<HTMLElement>()
-    const place = () => {
-      tree.setAttribute('data-dsh-csf-tree', '')
-      for (const element of Array.from(tree.children)) {
-        if (!(element instanceof HTMLElement) || element === targets?.folders) continue
-        const key = element.querySelector('[data-row-key^="workspace:"]')?.getAttribute('data-row-key')?.slice(10)
-        const placement = key === undefined ? undefined : workspacePlacement.get(key)
-        element.style.setProperty('--dsh-csf-order', String(placement?.order ?? order))
-        element.style.setProperty('--dsh-csf-indent', (Math.min(placement?.depth ?? 0, 7) * 12) + 'px')
-        element.setAttribute('data-dsh-csf-placed', '')
-        element.toggleAttribute('data-dsh-csf-hidden', placement?.hidden === true)
-        touched.add(element)
-      }
-    }
-    const observer = new MutationObserver(place)
-    observer.observe(tree, { childList: true })
-    place()
+    if (!layoutTree) return
+    layoutTree.setAttribute('data-dsh-csf-tree', '')
+    const elements = placed.current
     return () => {
-      observer.disconnect()
-      tree.removeAttribute('data-dsh-csf-tree')
-      for (const element of touched) {
-        element.removeAttribute('data-dsh-csf-placed')
-        element.removeAttribute('data-dsh-csf-hidden')
-        element.style.removeProperty('--dsh-csf-order')
-        element.style.removeProperty('--dsh-csf-indent')
+      layoutTree.removeAttribute('data-dsh-csf-tree')
+      for (const element of elements) clearPlacement(element)
+      elements.clear()
+    }
+  }, [layoutTree])
+  useLayoutEffect(() => {
+    if (!layoutTree) return
+    const elements = placed.current
+    const place = (element: Element) => {
+      if (!(element instanceof HTMLElement) || element === targets?.folders) return
+      const key = element.querySelector('[data-row-key^="workspace:"]')?.getAttribute('data-row-key')?.slice(10)
+      const placement = key === undefined ? undefined : workspacePlacement.get(key)
+      const position = String(placement?.order ?? order)
+      const indent = (Math.min(placement?.depth ?? 0, 7) * 12) + 'px'
+      if (element.style.getPropertyValue('--dsh-csf-order') !== position) element.style.setProperty('--dsh-csf-order', position)
+      if (element.style.getPropertyValue('--dsh-csf-indent') !== indent) element.style.setProperty('--dsh-csf-indent', indent)
+      if (!element.hasAttribute('data-dsh-csf-placed')) element.setAttribute('data-dsh-csf-placed', '')
+      const hidden = placement?.hidden === true
+      if (element.hasAttribute('data-dsh-csf-hidden') !== hidden) element.toggleAttribute('data-dsh-csf-hidden', hidden)
+      elements.add(element)
+    }
+    const observer = new MutationObserver(records => {
+      for (const record of records) {
+        for (const node of Array.from(record.removedNodes)) {
+          if (node instanceof HTMLElement && node.parentElement !== layoutTree && elements.delete(node)) clearPlacement(node)
+        }
+        for (const node of Array.from(record.addedNodes)) {
+          if (node instanceof HTMLElement && node.parentElement === layoutTree) place(node)
+        }
+      }
+    })
+    observer.observe(layoutTree, { childList: true })
+    for (const element of elements) {
+      if (element.parentElement !== layoutTree) {
+        clearPlacement(element)
+        elements.delete(element)
       }
     }
-  }, [wide, tree, targets?.folders, folderOptions.length, workspacePlacement, order])
+    for (const element of Array.from(layoutTree.children)) place(element)
+    return () => observer.disconnect()
+  }, [layoutTree, targets?.folders, workspacePlacement, order])
   if (!wide || !targets) return null
   const renderNameForm = (edit: { kind: 'create'; parent: string | null } | { kind: 'rename'; id: string; original: string },
     close: (element: HTMLElement) => void) => {
