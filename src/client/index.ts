@@ -50,10 +50,17 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
 
 const SSH_PANEL_ID = 'coding-suite.ssh-profiles' as MainPanelId
 
-export const inject = ['locale', 'slots','sessions','remote','remote.skills','remote.workspaceFiles','configForms']
+export const inject = ['locale', 'slots','sessions','remote','remote.skills','remote.workspaceFiles','configForms','contextMenus']
 export function apply(ctx: ClientContext): void {
   ctx.effect(() => ctx.locale.register('mattSkillLauncher', { zh, en }), 'launcher dictionaries')
   const t = ctx.locale.bind('mattSkillLauncher')
+  if (ctx.contextMenus) ctx.effect(() => ctx.contextMenus.register({
+    id: 'coding-suite.hide-workspace', target: 'workspace', order: 200,
+    resolve: ({ workspaceId }) => [{
+      id: 'hide', label: t('folderHide'),
+      run: () => { window.dispatchEvent(new CustomEvent('dsh-csf-hide', { detail: workspaceId })) },
+    }],
+  }), 'workspace visibility menu')
   ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
     name: 'sidebar.footer.action', id: 'coding-suite.workspace-folders', locale: 'mattSkillLauncher',
   }, WorkspaceFoldersSidebar))

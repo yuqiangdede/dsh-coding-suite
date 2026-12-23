@@ -4,6 +4,87 @@ export type WorkspaceFolders = {
   workspaceParents: Record<string, string>
 }
 
+type FolderActivity = 'running' | 'done' | 'failed'
+
+export type VisibilityRow = { key: string; parents: string[] }
+
+export function hiddenRows(rows: VisibilityRow[], saved: readonly string[] = []) {
+  const hidden = new Set(saved)
+  for (const row of rows) {
+    if (row.parents.some(key => hidden.has(key))) hidden.add(row.key)
+  }
+  return hidden
+}
+
+export function updateVisibility(
+  rows: VisibilityRow[], previous: { hidden?: string[]; collapsed: string[] },
+  selected: Set<string>, action: 'hide' | 'show' | 'only' | 'all',
+) {
+  if (action === 'all') return { hidden: [], collapsed: previous.collapsed }
+  const hidden = hiddenRows(rows, previous.hidden)
+  const expand = new Set<string>()
+  for (const row of rows) {
+    const picked = selected.has(row.key) || row.parents.some(key => selected.has(key))
+    if (action === 'hide') {
+      if (picked) hidden.add(row.key)
+    } else {
+      if (action === 'only') hidden.add(row.key)
+      if (picked) hidden.delete(row.key)
+      if (selected.has(row.key)) for (const parent of row.parents) expand.add(parent)
+    }
+  }
+  for (const key of expand) hidden.delete(key)
+  return { hidden: [...hidden], collapsed: previous.collapsed.filter(id => !expand.has(id)) }
+}
+
+export function workspaceActivity(
+  tree: WorkspaceFolders | undefined,
+  items: readonly { workspaceId: string; sessionIds: readonly string[] }[],
+  archivedIds: readonly string[],
+  list: {
+    byId: Record<string, { running?: boolean; blank?: boolean } | undefined>
+    projectionsBySession: Record<string, { values: { subagentCatalog?: readonly { id: string }[] | null } } | undefined>
+  },
+  statuses: ReadonlyMap<string, { running?: boolean; completionUnread?: boolean; completionFailed?: boolean }>,
+  hidden?: ReadonlySet<string>,
+) {
+  const archived = new Set(archivedIds)
+  const workspaces = new Map<string, Set<FolderActivity>>()
+  const folders = new Map<string, Set<FolderActivity>>()
+  const concealed = new Map<string, Set<FolderActivity>>()
+  const reminders = new Set<FolderActivity>()
+  const running = (id: string) => statuses.get(id)?.running ?? list.byId[id]?.running
+  for (const { workspaceId, sessionIds } of items) {
+    const activity = new Set<FolderActivity>()
+    for (const id of sessionIds) {
+      const row = list.byId[id]
+      if (!row || row.blank || archived.has(id)) continue
+      const status = statuses.get(id)
+      if (running(id) || list.projectionsBySession[id]?.values.subagentCatalog?.some(child => running(child.id))) {
+        activity.add('running')
+      }
+      if (status?.completionUnread) activity.add(status.completionFailed ? 'failed' : 'done')
+    }
+    if (!activity.size) continue
+    const isHidden = hidden?.has('workspace:' + workspaceId)
+    if (isHidden) {
+      concealed.set('workspace:' + workspaceId, activity)
+      for (const kind of activity) reminders.add(kind)
+    } else workspaces.set(workspaceId, activity)
+    const ancestors = isHidden ? concealed : folders
+    let parent: string | null | undefined = tree?.workspaceParents[workspaceId]
+    while (parent) {
+      const combined = ancestors.get(parent) ?? new Set<FolderActivity>()
+      const before = combined.size
+      for (const kind of activity) combined.add(kind)
+      if (combined.size === before) break
+      ancestors.set(parent, combined)
+      parent = tree?.folders[parent]?.parent
+    }
+  }
+  return { workspaces, folders, concealed, reminders }
+}
+
 /** Validate stored parent links once per folder, including shared ancestors. */
 export function validFolderHierarchy(folders: WorkspaceFolders['folders']): boolean {
   const verified = new Set<string>()

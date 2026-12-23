@@ -44,7 +44,7 @@ assert.ok(bundleSource.includes(`tag.dataset.plugin = ${JSON.stringify(pkg.name)
 const stub = {}
 const exports = registration.factory((specifier) => stub[specifier] ??= {})
 
-assert.deepEqual(exports.inject, ['locale', 'slots', 'sessions', 'remote', 'remote.skills', 'remote.workspaceFiles', 'configForms'])
+assert.deepEqual(exports.inject, ['locale', 'slots', 'sessions', 'remote', 'remote.skills', 'remote.workspaceFiles', 'configForms', 'contextMenus'])
 assert.equal(typeof exports.apply, 'function')
 
 const registrations = []
@@ -59,6 +59,11 @@ const source = {
   }),
 }
 const ctx = {
+  contextMenus: { register(menu) {
+    assert.equal(menu.target, 'workspace')
+    assert.equal(menu.resolve({ workspaceId: 'demo' })[0].label, 'folderHide')
+    return { dispose() {} }
+  } },
   effect: (create) => { create() },
   on: () => () => {},
   locale: { register: () => {}, bind: () => (key) => key },

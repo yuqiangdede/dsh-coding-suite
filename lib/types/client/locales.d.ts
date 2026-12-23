@@ -34,6 +34,17 @@ export declare const zh: {
     readonly sshSessionUnavailable: "DSH 会话认证已失效，请重新打开 DSH 后重试。";
     readonly sshEndpointUnavailable: "SSH 资料接口未加载，请重新启动 DSH 并检查 Harness 与插件是否已更新。";
     readonly sshStorageError: "SSH 资料或凭据读取或写入失败，请检查 DSH 数据目录和凭据服务。";
+    readonly folderManage: "管理显示";
+    readonly folderHide: "隐藏";
+    readonly folderHidden: "已隐藏";
+    readonly folderShow: "恢复";
+    readonly folderOnly: "只显示选中项";
+    readonly folderAll: "全部恢复";
+    readonly folderSearch: "搜索文件夹和工作区";
+    readonly folderNone: "没有匹配项";
+    readonly folderRunning: "有对话正在运行";
+    readonly folderDone: "有已完成的未读对话";
+    readonly folderFailed: "有运行出错的未读对话";
     readonly folderAddRoot: "添加顶级文件夹";
     readonly folderAddChild: "添加子文件夹";
     readonly folderCreate: "创建";

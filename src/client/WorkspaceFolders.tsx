@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { hiddenRows, updateVisibility, type VisibilityRow } from './workspace-folders.ts'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
-import { canPlaceFolder, changeWorkspaceFolders, validFolderHierarchy, type FolderChange, type WorkspaceFolders } from './workspace-folders.ts'
+import { canPlaceFolder, changeWorkspaceFolders, validFolderHierarchy, workspaceActivity, type FolderChange, type WorkspaceFolders } from './workspace-folders.ts'
 
 const WORKSPACE_FOLDER_KEY = 'dsh-coding-suite.workspace-folders.v1'
 const WORKSPACE_ROW = '[data-row-key^="workspace:"]'
 const FOLDER_DROP_TARGET = '[data-dsh-csf-parent]'
 
 interface FolderPreferences {
+  hidden?: string[]
   tree?: WorkspaceFolders
   collapsed: string[]
 }
@@ -17,6 +19,9 @@ function readFolderPreferences(): FolderPreferences {
   if (raw === null) return { collapsed: [] }
   const value = JSON.parse(raw) as FolderPreferences
   const tree = value?.tree
+  if (value?.hidden !== undefined && (!Array.isArray(value.hidden) || value.hidden.some(key => typeof key !== 'string'))) {
+    throw new Error('Invalid hidden folders')
+  }
   if (!Array.isArray(value?.collapsed) || value.collapsed.some(id => typeof id !== 'string')) {
     throw new Error('Invalid collapsed folders')
   }
@@ -37,6 +42,7 @@ type FolderDrag = { kind: 'move-folder' | 'move-workspace'; id: string }
 type FolderPanel = { kind: 'create'; parent: string | null } | { kind: 'actions' | 'delete' | 'rename'; id: string }
 
 interface FolderTargets {
+  rows: { element: HTMLElement; id: string }[]
   toolbar: HTMLElement
   controls: HTMLElement
   folders: HTMLElement
@@ -82,14 +88,17 @@ function attachFolderTargets(update: (targets: FolderTargets | null) => void): (
     const found = area.querySelector<HTMLElement>('[role="tree"]')
     const sectionCount = found ? Array.from(found.children).filter(section =>
       section.querySelector('[data-row-key^="workspace:"]')).length : 0
-    const workspaceCount = found?.querySelectorAll('[data-row-key^="workspace:"]').length ?? 0
+    const rows = Array.from(found?.querySelectorAll<HTMLElement>(WORKSPACE_ROW) ?? [], element =>
+      ({ element, id: element.dataset.rowKey!.slice('workspace:'.length) }))
+    const workspaceCount = rows.length
     const tree = found && sectionCount > 0 && sectionCount === workspaceCount ? found : null
     if (toolbar.parentElement !== header) header.append(toolbar)
     if (controls.nextElementSibling !== area) area.before(controls)
     if (tree && folders.parentElement !== tree) tree.append(folders)
     if (!tree && folders.parentElement) folders.remove()
-    if (current?.tree !== tree || current === null) {
-      current = { toolbar, controls, folders, tree }
+    if (!current || current.tree !== tree || current.rows.length !== rows.length ||
+      rows.some(({ element, id }, i) => current?.rows[i]?.element !== element || current.rows[i]?.id !== id)) {
+      current = { toolbar, controls, folders, tree, rows }
       update(current)
     }
   }
@@ -108,11 +117,23 @@ function attachFolderTargets(update: (targets: FolderTargets | null) => void): (
 }
 
 const WORKSPACE_FOLDER_STYLE = `
+.dsh-csf-activity{display:inline-flex;flex:none;align-items:center;gap:3px;margin-inline:4px;vertical-align:middle}
+.dsh-csf-activity i{width:6px;height:6px;border-radius:50%;background:#22c55e}
+.dsh-csf-activity i[data-kind=running]{background:#409eff}
+.dsh-csf-activity i[data-kind=failed]{background:#ef4444}
 .dsh-csf-toolbar{flex:none;display:inline-flex;align-items:center;margin-inline-end:6px}
 .dsh-csf-toolbar button,.dsh-csf-controls button,.dsh-csf-folder-row button,.dsh-csf-create input{font:inherit;color:inherit;background:var(--dsw-alias-interactive-bg-hover);border:1px solid var(--dsw-alias-border-l3);border-radius:5px;padding:4px 6px;min-width:0}
 .dsh-csf-toolbar button{line-height:1;display:inline-flex;align-items:center;padding:4px;background:transparent;border-color:transparent}
 .dsh-csf-toolbar button:hover,.dsh-csf-toolbar button[aria-expanded=true]{background:var(--dsw-alias-interactive-bg-hover)}
 .dsh-csf-controls:empty{display:none}
+.dsh-csf-manager{display:grid;gap:6px;padding:6px 0}
+.dsh-csf-manager input[type=search]{min-width:0;width:100%;padding:6px;color:inherit;background:transparent;border:1px solid var(--dsw-alias-border-l3);border-radius:6px}
+.dsh-csf-list{max-height:24vh;overflow:auto}
+.dsh-csf-list label{display:flex;align-items:center;gap:5px;cursor:pointer;min-height:28px}
+.dsh-csf-list label:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dsh-csf-list label>span:first-of-type{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsh-csf-list small{opacity:.75}
+.dsh-csf-manager button:disabled{opacity:.45}
 .dsh-csf-controls{flex:none;max-height:42vh;overflow:auto;font-size:12px;padding:0 8px}
 .dsh-csf-root-drop{order:2147483647;margin:4px 6px 8px;padding:6px 8px;font-size:12px;border:1px dashed var(--dsw-alias-border-l3);border-radius:5px}
 .dsh-csf-root-drop[data-dsh-csf-drop]{background:var(--dsw-alias-interactive-bg-hover-accent);border-color:var(--dsw-alias-border-selected)}
@@ -140,8 +161,11 @@ const WORKSPACE_FOLDER_STYLE = `
 .dsh-csf-folder-label[draggable=true]{cursor:grab}
 `
 
-export function WorkspaceFoldersSidebar({ t, wide, useWorkspaces }: SidebarFoldersProps) {
+export function WorkspaceFoldersSidebar({ t, wide, useWorkspaces, useSessions, useSessionStatus }: SidebarFoldersProps) {
   const workspaces = useWorkspaces(state => state.items)
+  const archived = useWorkspaces(state => state.archivedSessionIds)
+  const list = useSessions(state => state)
+  const statuses = useSessionStatus(state => state)
   const [targets, setTargets] = useState<FolderTargets | null>(null)
   const dragged = useRef<FolderDrag | null>(null)
   const [showRootDrop, setShowRootDrop] = useState(false)
@@ -151,6 +175,9 @@ export function WorkspaceFoldersSidebar({ t, wide, useWorkspaces }: SidebarFolde
     try { return readFolderPreferences() } catch { return { collapsed: [] } }
   })
   const [name, setName] = useState('')
+  const [managing, setManaging] = useState(false)
+  const [query, setQuery] = useState('')
+  const [selected, setSelected] = useState(new Set<string>())
   const [storageError, setStorageError] = useState(false)
   const activeFolder = panel?.kind === 'create' ? panel.parent : panel?.id
   const creatingRoot = panel?.kind === 'create' && panel.parent === null
@@ -170,6 +197,7 @@ export function WorkspaceFoldersSidebar({ t, wide, useWorkspaces }: SidebarFolde
     const tree = changeWorkspaceFolders(previous.tree, request)
     if (!tree || tree === previous.tree) return previous
     return {
+      ...previous,
       tree,
       collapsed: previous.collapsed.filter(id => id !== (request.kind === 'delete' ? request.id :
         expandParent && 'parent' in request ? request.parent : undefined)),
@@ -184,11 +212,14 @@ export function WorkspaceFoldersSidebar({ t, wide, useWorkspaces }: SidebarFolde
     }))
   }
   const openCreate = (parent: string | null) => {
+    setManaging(false)
     setName('')
     setPanel({ kind: 'create', parent })
   }
 
-  const { folderOptions, workspacePlacement, order } = useMemo(() => {
+  const { folderOptions, workspacePlacement, order, rows, hidden } = useMemo(() => {
+    const rows: (VisibilityRow & { title: string; path: string })[] = []
+    const titles = new Map(workspaces.map(item => [item.workspaceId, item.title || item.path]))
     const children = new Map<string | null, string[]>()
     const workspacesByParent = new Map<string | null, string[]>()
     for (const [id, entry] of Object.entries(settings.tree?.folders ?? {})) {
@@ -206,20 +237,44 @@ export function WorkspaceFoldersSidebar({ t, wide, useWorkspaces }: SidebarFolde
     const folderOptions: { id: string; depth: number; order: number; hidden: boolean; expanded: boolean }[] = []
     const workspacePlacement = new Map<string, { depth: number; order: number; hidden: boolean }>()
     let order = 0
-    const visit = (owner: string | null, depth: number, hidden: boolean) => {
+    const visit = (owner: string | null, parents: string[], folded: boolean, prefix: string) => {
+      const depth = parents.length
       for (const id of children.get(owner) ?? []) {
+        const title = settings.tree!.folders[id]!.name
+        const path = prefix + title
+        rows.push({ key: id, parents, title, path })
         const expanded = !collapsed.has(id)
-        folderOptions.push({ id, depth, order: order++, hidden, expanded })
-        visit(id, depth + 1, hidden || !expanded)
+        folderOptions.push({ id, depth, order: order++, hidden: folded, expanded })
+        visit(id, [...parents, id], folded || !expanded, path + ' / ')
       }
       for (const id of workspacesByParent.get(owner) ?? []) {
-        workspacePlacement.set(id, { depth, order: order++, hidden })
+        const title = titles.get(id) || id
+        rows.push({ key: 'workspace:' + id, parents, title, path: prefix + title })
+        workspacePlacement.set(id, { depth, order: order++, hidden: folded })
       }
     }
-    visit(null, 0, false)
-    return { folderOptions, workspacePlacement, order }
+    visit(null, [], false, '')
+    const hidden = hiddenRows(rows, settings.hidden)
+    for (const option of folderOptions) option.hidden ||= hidden.has(option.id)
+    for (const [id, placement] of workspacePlacement) placement.hidden ||= hidden.has('workspace:' + id)
+    return { folderOptions, workspacePlacement, order, rows, hidden }
   }, [settings, workspaces])
+  const applyVisibility = useCallback((action: 'hide' | 'show' | 'only' | 'all', keys: Set<string>) => {
+    if (action !== 'all' && !rows.some(row => keys.has(row.key))) return
+    if (save(previous => ({ ...previous, ...updateVisibility(rows, previous, keys, action) }))) {
+      setPanel(null)
+      setSelected(new Set())
+      setManaging(false)
+    }
+  }, [rows, save])
+  useEffect(() => {
+    const hide = (event: Event) => applyVisibility('hide', new Set(['workspace:' + (event as CustomEvent<string>).detail]))
+    window.addEventListener('dsh-csf-hide', hide)
+    return () => window.removeEventListener('dsh-csf-hide', hide)
+  }, [applyVisibility])
   const tree = targets?.tree
+  const activity = useMemo(() => workspaceActivity(settings.tree, workspaces, archived, list, statuses, hidden),
+    [settings.tree, workspaces, hidden, archived, list, statuses])
   const header = targets?.toolbar.parentElement
   useEffect(() => wide ? attachFolderTargets(setTargets) : undefined, [wide])
   useEffect(() => {
@@ -333,7 +388,7 @@ export function WorkspaceFoldersSidebar({ t, wide, useWorkspaces }: SidebarFolde
       }
     }
   }, [wide, tree, header, settings.tree, workspacePlacement, change])
-  const layoutTree = wide && folderOptions.length ? tree : null
+  const layoutTree = wide && (folderOptions.length || hidden.size) ? tree : null
   const placed = useRef(new Set<HTMLElement>())
   useLayoutEffect(() => {
     if (!layoutTree) return
@@ -380,8 +435,18 @@ export function WorkspaceFoldersSidebar({ t, wide, useWorkspaces }: SidebarFolde
     }
     for (const element of Array.from(layoutTree.children)) place(element)
     return () => observer.disconnect()
-  }, [layoutTree, targets?.folders, workspacePlacement, order])
+  }, [layoutTree, targets?.folders, targets?.rows, workspacePlacement, order])
   if (!wide || !targets) return null
+  const search = query.trim().toLocaleLowerCase()
+  const matches = managing ? rows.filter(row => row.path.toLocaleLowerCase().includes(search)) : []
+  const dots = (states: ReadonlySet<string> | undefined) => {
+    if (!states?.size) return null
+    const kinds = ['running', 'done', 'failed'].filter(kind => states.has(kind))
+    const label = kinds.map(kind => t(kind === 'running' ? 'folderRunning' : kind === 'done' ? 'folderDone' : 'folderFailed')).join(' · ')
+    return <span className="dsh-csf-activity" role="img" aria-label={label} title={label}>
+      {kinds.map(kind => <i key={kind} data-kind={kind} />)}
+    </span>
+  }
   const renderNameForm = (edit: { kind: 'create'; parent: string | null } | { kind: 'rename'; id: string; original: string },
     close: (element: HTMLElement) => void) => {
     const renaming = edit.kind === 'rename'
@@ -407,8 +472,16 @@ export function WorkspaceFoldersSidebar({ t, wide, useWorkspaces }: SidebarFolde
     </form>
   }
   return <>
+    {tree && targets.rows.map(({ element, id }) => createPortal(dots(activity.workspaces.get(id)), element, id))}
     {createPortal(<>
       <style>{WORKSPACE_FOLDER_STYLE}</style>
+      <button type="button" title={t('folderManage')} aria-label={t('folderManage')} aria-expanded={managing}
+        onClick={() => { setPanel(null); setQuery(''); setSelected(new Set()); setManaging(!managing) }}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+          <path d="M2 12Q12 -4 22 12Q12 28 2 12Z" /><circle cx="12" cy="12" r="3" />
+        </svg>
+        {dots(activity.reminders)}
+      </button>
       {showRootDrop && <span className="dsh-csf-root-hint">{t('folderDropToRoot')}</span>}
       <button type="button" aria-label={t('folderAddRoot')} title={t('folderAddRoot')} aria-expanded={creatingRoot}
         onClick={() => { if (creatingRoot) setPanel(null); else openCreate(null) }}>
@@ -423,6 +496,38 @@ export function WorkspaceFoldersSidebar({ t, wide, useWorkspaces }: SidebarFolde
       targets.folders)}
     {createPortal(<>
       {creatingRoot && renderNameForm({ kind: 'create', parent: null }, () => setPanel(null))}
+      {managing && <div className="dsh-csf-manager" onKeyDown={event => {
+        if (event.key === 'Escape') { event.stopPropagation(); setManaging(false) }
+      }}>
+        <div className="dsh-csf-actions">
+          <strong style={{ flex: 1 }}>{t('folderManage')}</strong>
+          <button type="button" onClick={() => applyVisibility('all', selected)}>{t('folderAll')}</button>
+          <button type="button" aria-label={t('folderCancel')} onClick={() => setManaging(false)}>×</button>
+        </div>
+        <input autoFocus type="search" placeholder={t('folderSearch')} aria-label={t('folderSearch')}
+          value={query} onChange={event => setQuery(event.target.value)} />
+        <div className="dsh-csf-list">
+          {!matches.length && <p>{t('folderNone')}</p>}
+          {matches.map(row => <label key={row.key} title={row.path}
+            style={{ paddingInlineStart: search ? 0 : Math.min(row.parents.length, 7) * 12 }}>
+            <input type="checkbox" checked={selected.has(row.key)} onChange={() => {
+              const next = new Set(selected)
+              if (!next.delete(row.key)) next.add(row.key)
+              setSelected(next)
+            }} />
+            <span>{search ? row.path : row.title}</span>
+            {hidden.has(row.key) && <small>{t('folderHidden')}</small>}
+            {dots(activity.concealed.get(row.key))}
+          </label>)}
+        </div>
+        <div className="dsh-csf-actions">
+          <button type="button" disabled={!selected.size} onClick={() => applyVisibility('only', selected)}>
+            {t('folderOnly')} ({selected.size})
+          </button>
+          <button type="button" disabled={!selected.size} onClick={() => applyVisibility('hide', selected)}>{t('folderHide')}</button>
+          <button type="button" disabled={!selected.size} onClick={() => applyVisibility('show', selected)}>{t('folderShow')}</button>
+        </div>
+      </div>}
       {storageError && <p role="alert">{t('folderSaveError')}</p>}
     </>, targets.controls)}
     {tree && createPortal(folderOptions.map(option => {
@@ -446,6 +551,7 @@ export function WorkspaceFoldersSidebar({ t, wide, useWorkspaces }: SidebarFolde
           onClick={() => toggle(option.id)}>
           <span aria-hidden="true">{expanded ? '▾ ▱ ' : '▸ ▱ '}</span>{title}
         </button>
+        {dots(activity.folders.get(option.id))}
         <button type="button" className="dsh-csf-folder-more"
           aria-label={t('folderActions') + ' ' + title} title={t('folderActions')} aria-expanded={active}
           onClick={() => setPanel(active ? null : { kind: 'actions', id: option.id })}>…</button>
@@ -455,6 +561,7 @@ export function WorkspaceFoldersSidebar({ t, wide, useWorkspaces }: SidebarFolde
             setPanel({ kind: 'rename', id: option.id })
           }}>{t('folderRename')}</button>
           <button type="button" onClick={() => openCreate(option.id)}>{t('folderAddChild')}</button>
+          <button type="button" onClick={() => applyVisibility('hide', new Set([option.id]))}>{t('folderHide')}</button>
           <button type="button" onClick={() => setPanel({ kind: 'delete', id: option.id })}>{t('folderDelete')}</button>
         </div>}
         {active && panel?.kind !== 'actions' && <div className="dsh-csf-folder-panel">
