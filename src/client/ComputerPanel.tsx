@@ -43,8 +43,13 @@ export function ComputerProgress({session,english}:{session:string,english:boole
 type PanelProps = { session:string, english:boolean, workflow?:string, draft:(text:string)=>void }
 export function ComputerPanel({ session, english, workflow, draft }: PanelProps) {
   const [view, setView] = useState<DesktopView>({ state: 'idle' })
-  const [title, setTitle] = useState('')
+  const [input, setTitle] = useState('')
   const mode=view.mode
+  const [web, setWeb] = useState('')
+  const vm = mode?.vm && !mode.busy && !mode.disabled
+    ? mode.targets.length === 1 ? mode.targets[0] : mode.targets.includes(input) ? input : ''
+    : ''
+  const title = mode?.vm ? vm + (vm && web.trim() ? '?web=' + web.trim() : '') : input
   const target = mode?.vm ? 'NOCA Lite' : /^https?:\/\//i.test(title) ? 'Playwright' : 'Windows UIA'
   const [text, setText] = useState('')
   const [failed, setFailed] = useState(false)
@@ -58,13 +63,12 @@ export function ComputerPanel({ session, english, workflow, draft }: PanelProps)
   useEffect(() => { setText('') }, [view.key, view.title])
   useEffect(()=>{
     setTitle('')
+    setWeb('')
     setText('')
     setExpected('')
     setRejected('')
   },[mode?.vm])
-  useEffect(()=>{
-    if (mode?.vm && mode.targets.length===1) setTitle(current=>current || mode.targets[0])
-  },[mode?.vm,mode?.targets[0]])
+  useEffect(()=>{ setWeb('') },[vm])
   const vision = (globalThis as { __DSH_SUITE_VISION__?: string }).__DSH_SUITE_VISION__
   const status: Record<string, string> = {
     idle:'未授权', ready:'已连接', running:'执行中', busy:'其他对话正在使用', approval:'等待确认',
@@ -177,21 +181,35 @@ export function ComputerPanel({ session, english, workflow, draft }: PanelProps)
       </>}
     </div>}
     {mode && !active && view.state !== 'busy' && view.state !== 'ended:remote-stop-unknown' && <>
-      {view.requested && <div role="status">
+      {view.requested && (!mode.vm || mode.targets.includes(view.requested)) && <div role="status">
         {label('对话建议的目标','Suggested target')} <bdi>{view.requested}</bdi>
         <button type="button" onClick={()=>setTitle(view.requested!)}>{label('填入目标','Use target')}</button>
         {button('dismiss',label('忽略','Dismiss'))}
       </div>}
       {vision && target !== 'NOCA Lite' && <strong>{label('没有可读控件时，授权窗口截图将自动发送至 ','When controls are unavailable, authorized window images will be sent to ')}{vision}</strong>}
       <span>{label('限非敏感测试窗口。授权 5 分钟，当前对话可读取控件名称与文本，工具结果可能进入对话记录。每次写入或点击均需确认。','Non-sensitive test windows only. Share control names and text with this chat for 5 minutes. Results may be logged. Confirm each change.')}</span>
-      {mode.vm && mode.targets.length>1 && <div>{mode.targets.map(vm=><button type="button" key={vm} onClick={()=>setTitle(vm)}>{vm}</button>)}</div>}
-      <label>{mode.vm ? label('虚拟机目标','VM target') : label('本机目标','Local target')}
-        <small style={{display:'block'}}>{mode.vm ? label('填写 noca://沙箱ID/虚拟机ID','Enter noca://sandbox-id/vm-id') : label('窗口全名或同源测试网址，每行一个，最多 5 个。','Up to 5 exact window titles or same-origin URLs, one per line.')}</small>
+      {mode.vm ? <>
+        {vm && mode.targets.length === 1 && <div>{label('已自动选择','Auto-selected')} <bdi>{vm.slice(7)}</bdi></div>}
+        {!mode.busy && !mode.disabled && mode.targets.length > 1 && <label>
+          {label('虚拟机','Virtual machine')}
+          <select value={vm} onChange={event=>setTitle(event.target.value)}>
+            <option value="">{label('请选择虚拟机','Select a VM')}</option>
+            {mode.targets.map(id=><option key={id} value={id}>{id.slice(7)}</option>)}
+          </select>
+        </label>}
+        {vm && <details>
+          <summary>{label('测试虚拟机内的网页（可选）','Test a VM-local page (optional)')}{web.trim() && ' · '+web.trim()}</summary>
+          <label>{label('测试网址','Test URL')}
+            <input type="url" placeholder="http://127.0.0.1:18480/" value={web} onChange={event=>setWeb(event.target.value)} />
+          </label>
+          <small>{label('仅使用可信的本地测试页，浏览器服务会返回页面截图，插件在内存中丢弃。','Use trusted local pages only. Browser screenshots are discarded in memory.')}</small>
+        </details>}
+      </> : <label>{label('本机目标','Local target')}
+        <small style={{display:'block'}}>{label('窗口全名或同源测试网址，每行一个，最多 5 个。','Up to 5 exact window titles or same-origin URLs, one per line.')}</small>
         <textarea rows={3} style={{display:'block',width:'100%'}} value={title} onChange={e => setTitle(e.target.value)} />
-      </label>
+      </label>}
       {target === 'Playwright' && <span>{label('使用独立浏览器会话，访问所填测试地址。','Open these test URLs in a fresh browser session.')}</span>}
       {target === 'NOCA Lite' && <span>{label('仅限专用 Lite 沙箱。NOCA 可能记录操作文本，请勿输入秘密。','Dedicated Lite sandbox only. NOCA may log action text. Do not enter secrets.')}</span>}
-      {target === 'NOCA Lite' && <small style={{display:'block'}}>{label('测试虚拟机内的网页可在目标后加 ?web=http://127.0.0.1:18480/ 。仅使用可信的本地测试页，浏览器服务会返回页面截图，插件在内存中丢弃。','Append ?web=http://127.0.0.1:18480/ for trusted VM-local test pages only. Browser service screenshots are discarded in memory.')}</small>}
       <button type="button" disabled={switching || mode.busy || !title.trim() || (mode.vm
         ? mode.disabled || !mode.targets.some(vm=>title===vm || title.startsWith(vm+'?web='))
         : title.split(/\r?\n/).some(line=>/^noca:\/\//i.test(line.trim())))} onClick={() => void request('start')}>{label('授权并连接','Authorize and connect')}</button>
