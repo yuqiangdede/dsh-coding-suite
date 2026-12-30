@@ -531,3 +531,5 @@ ACTION:xlsx 与 SKILL:markdown-to-xlsx：根据用户要求参照仓库 MD转Wor
 ## 转成 Visio（用户已确认）
 
 ACTION:visio（含按钮提示词、输入提示）、SKILL:diagram-to-visio（SKILL.md）和配套脚本 scripts/convert.py、scripts/vsdx.py 均按本次用户需求在仓库内原创，未引入外部 Skill 或提示词。个人作者未知，许可沿用项目 MIT。
+
+- `src/client/noca-repair-prompt.ts`｜NOCA 通用安装与修复提示词｜本地编写，依据用户在本次会话确认的通用版全文，基线为首次引入提交，日期以 Git 记录为准。无外部上游路径或版本，独立许可未知。

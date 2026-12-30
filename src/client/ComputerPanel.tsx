@@ -1,5 +1,45 @@
-import { useEffect, useRef, useState } from 'react'
+import { nocaRepairPrompt } from './noca-repair-prompt.ts'
+import { createElement, useEffect, useRef, useState } from 'react'
 import type { DesktopTasks } from '../computer-use/tasks.ts'
+
+function NocaRepairHelp({ english }: { english:boolean }) {
+  const [open, setOpen] = useState(false)
+  const [result, setResult] = useState('')
+  useEffect(() => {
+    if (result !== 'copied') return
+    const timer = setTimeout(() => setResult(''), 2500)
+    return () => clearTimeout(timer)
+  }, [result])
+
+  async function copyPrompt() {
+    setResult('pending')
+    try {
+      await navigator.clipboard.writeText(nocaRepairPrompt)
+      setResult('copied')
+    } catch {
+      setOpen(true)
+      setResult('manual')
+    }
+  }
+
+  return createElement('div', { style: { marginTop: 6 } },
+    createElement('small', null, english
+      ? 'Slow startup or connection failure? Give this prompt to an AI assistant with terminal access.'
+      : '启动慢或连接失败？可将提示词交给能操作终端的 AI 助手排查。'),
+    createElement('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 } },
+      createElement('button', { type: 'button', disabled: result === 'pending', onClick: copyPrompt },
+        result === 'copied' ? (english ? '✓ Copied' : '✓ 已复制')
+          : (english ? 'Copy setup and repair prompt' : '复制安装与修复提示词')),
+      createElement('button', { type: 'button', 'aria-expanded': open, onClick: () => setOpen(!open) },
+        open ? (english ? 'Hide prompt' : '收起提示词') : (english ? 'View prompt' : '查看提示词'))),
+    open && result === 'manual' && createElement('small', { role: 'alert' },
+      english ? 'Clipboard unavailable. Select and copy the text below.' : '无法访问剪贴板，请全选下方文字并复制。'),
+    open && createElement('textarea', {
+      readOnly: true, value: nocaRepairPrompt, rows: 7, spellCheck: false,
+      'aria-label': english ? 'NOCA setup and repair prompt' : 'NOCA 安装与修复提示词',
+      style: { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 6, resize: 'vertical' },
+    }))
+}
 
 type DesktopView = ReturnType<DesktopTasks['view']> & {
   locked?:boolean
@@ -181,6 +221,7 @@ export function ComputerPanel({ session, english, workflow, draft }: PanelProps)
         label('所有对话使用本机或本机浏览器。开启后会自动检查并安装缺失的 WSL 内依赖，必要时启动已配置的虚拟机。','Local apps and browser for all chats. Enabling installs missing dependencies in WSL and starts configured VMs if needed.')}</small>
       {mode.vm && !mode.disabled && <>
         <span aria-live="polite">{english && !mode.status.startsWith('docker-') ? mode.status : status[mode.status] ?? mode.status}</span>
+        <NocaRepairHelp english={english} />
         {mode.status==='docker-permission' && mode.dockerUser && <div>
           {label('将 WSL 用户','Adding WSL user')} <bdi>{mode.dockerUser}</bdi>
           {label(' 加入 docker 组会长期授予相当于该发行版 root 的权限。仅限可信用户。',' to the docker group grants persistent root-equivalent access in this distribution. Trusted users only.')}
