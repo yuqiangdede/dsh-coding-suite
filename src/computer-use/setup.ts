@@ -7,11 +7,38 @@ import { randomUUID } from 'node:crypto'
 import { nocaReadiness, runNoca } from './noca.ts'
 
 const execute = promisify(execFile)
-type Result = {status:string,targets:string[]}
-type Prepare = (notify:(step:string)=>void)=>Promise<Result>
+type Result = {status:string,targets:string[],dockerUser?:string}
+type Prepare = (notify:(step:string)=>void,approvedUser?:string)=>Promise<Result>
 const empty = (status:string):Result=>({status,targets:[]})
 
-export const prepareNoca:Prepare = async notify=>{
+export async function checkDocker(invoke:(args:string[],root?:boolean)=>Promise<string>,approvedUser?:string):Promise<Result|undefined> {
+  const probe=['/usr/bin/docker','--host','unix:///var/run/docker.sock','info','--format','{{.Architecture}}']
+  const check=async()=>{
+    try { await invoke(probe); return 'ready' }
+    catch(error) {
+      const message=String((error as {stderr?:string}).stderr)
+      return /permission denied/i.test(message) && message.includes('/var/run/docker.sock') ? 'denied' : 'unavailable'
+    }
+  }
+  const state=await check()
+  if (state==='ready') return
+  if (state!=='denied') return empty('docker-unavailable')
+  try {
+    const user=await invoke(['/usr/bin/id','-un'])
+    if (!/^[a-z_][a-z0-9_-]{0,31}$/i.test(user) || user==='root' ||
+        await invoke(['/usr/bin/stat','-Lc','%U:%G:%a','/var/run/docker.sock'])!=='root:docker:660')
+      return empty('docker-access-error')
+    const member=async()=> (await invoke(['/usr/bin/id','-nG',user])).split(/\s+/).includes('docker')
+    if (await member()) return empty('docker-relogin')
+    if (approvedUser!==user) return {...empty('docker-permission'),dockerUser:user}
+    await invoke(['/usr/sbin/usermod','-aG','docker','--',user],true)
+    if (!await member()) return empty('docker-access-error')
+    const result=await check()
+    if (result!=='ready') return empty(result==='denied'?'docker-relogin':'docker-unavailable')
+  } catch { return empty('docker-access-error') }
+}
+
+export const prepareNoca:Prepare = async (notify,approvedUser)=>{
   const distro=process.env.DSH_SUITE_NOCA_DISTRO
   const wsl=join(process.env.SystemRoot!, 'System32','wsl.exe')
   const invoke=async (args:string[],root=false,timeout=15000)=>{
@@ -53,6 +80,8 @@ export const prepareNoca:Prepare = async notify=>{
       await install('start',true).catch(()=>{})
     }
   } else {
+    const issue=await checkDocker(invoke,approvedUser)
+    if (issue) return issue
     // NOCA owns its own OpenShell version and protected credential store.
     const exists=await invoke(['/usr/bin/test','-f',home+'/.noca/credential-store.json']).then(()=>true,()=>false)
     if (!exists) await runNoca(['credentials','configure','--backend','systemd']).catch(()=>{})
@@ -102,12 +131,17 @@ export class DesktopMode {
     this.result=empty('idle')
     if (vm) this.check(true)
   }
-  check(repair=false) {
+  grantDocker(user:unknown) {
+    if (this.busy || !this.vm || this.result.status!=='docker-permission' ||
+        typeof user!=='string' || user!==this.result.dockerUser) throw Error('invalid-or-stale')
+    this.check(true,user)
+  }
+  check(repair=false,approvedUser?:string) {
     if (!this.vm || this.busy || process.env.DSH_SUITE_NOCA==='off') return
     this.busy=true
     const step=(name:string)=>{this.result=empty(name)}
     step('checking')
-    void (repair?this.prepare(step):nocaReadiness()).then(result=>{this.result=result},
+    void (repair?this.prepare(step,approvedUser):nocaReadiness()).then(result=>{this.result=result},
       ()=>step('install-error')).finally(()=>{this.busy=false})
   }
 }

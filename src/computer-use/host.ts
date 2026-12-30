@@ -89,13 +89,14 @@ export function mountDesktop(ctx: Context) {
             const {state,events} = tasks.view(session)
             return reply({state,step:events?.at(-1)?.step})
           }
-          if (command === 'panel' || command === 'mode' || command === 'prepare') {
+          if (command === 'panel' || command === 'mode' || command === 'prepare' || command==='grant-docker') {
             if (command !== 'panel') {
               if (!tasks.canConfigure) throw Error('busy')
               if (command==='mode') {
                 mode.set(vm)
                 tasks.clearRequests()
-              } else mode.check(true)
+              } else if (command==='grant-docker') mode.grantDocker(action)
+              else mode.check(true)
             } else if (mode.snapshot().status==='idle' && tasks.canConfigure) mode.check(true)
             return reply({...tasks.view(session),mode:mode.snapshot(),locked:!tasks.canConfigure})
           }

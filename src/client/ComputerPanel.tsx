@@ -3,7 +3,7 @@ import type { DesktopTasks } from '../computer-use/tasks.ts'
 
 type DesktopView = ReturnType<DesktopTasks['view']> & {
   locked?:boolean
-  mode?:{vm:boolean,busy:boolean,disabled:boolean,status:string,targets:string[]}
+  mode?:{vm:boolean,busy:boolean,disabled:boolean,status:string,targets:string[],dockerUser?:string}
 }
 
 // Keep the conversation informed without retrieving window contents when collapsed.
@@ -84,6 +84,10 @@ export function ComputerPanel({ session, english, workflow, draft }: PanelProps)
     'ended:vm-result-unknown':'虚拟机结果未知，未重试',
     checking:'正在检查 NOCA…', 'cli-unavailable':'未检测到 NOCA CLI，请检查 WSL 和 CLI 路径',
     'gateway-unavailable':'OpenShell 网关未就绪，请检查 Docker 和网关状态',
+    'docker-permission':label('当前 WSL 用户没有 Docker 访问权限。','The WSL user cannot access Docker.'),
+    'docker-relogin':label('已加入 docker 组。请保存所有 WSL 工作，在 PowerShell 执行 wsl --shutdown 后重新检查。','Already in the docker group. Save all WSL work, run wsl --shutdown in PowerShell, then retry.'),
+    'docker-unavailable':label('无法连接 Docker，请检查 WSL 中的 Docker 服务。','Check the Docker service in WSL.'),
+    'docker-access-error':label('无法自动修复 Docker 权限，请联系管理员检查用户组和 docker.sock 权限。','Ask an administrator to check group membership and docker.sock permissions.'),
     'vm-missing':'没有已注册的独立虚拟机', 'lite-missing':'没有已绑定虚拟机的 Lite 沙箱',
     bound:'发现已绑定的 Lite 沙箱。连接时会再次核对目标。',
     'installing-runtime':'正在检查并安装 Docker、虚拟化组件和签名验证工具…',
@@ -100,7 +104,7 @@ export function ComputerPanel({ session, english, workflow, draft }: PanelProps)
     'ended:login-required':'需要登录，已停止', 'ended:dialog-blocked':'出现未授权对话框，已停止',
   }
   async function request(command: string, action?: unknown, target?: string, vm?:boolean) {
-    const configuring=command==='mode'||command==='prepare'
+    const configuring=command==='mode'||command==='prepare'||command==='grant-docker'
     if (configuring) setSwitching(true)
     if (command === 'view' && viewing.current) return
     if (command === 'view') viewing.current = true
@@ -176,7 +180,13 @@ export function ComputerPanel({ session, english, workflow, draft }: PanelProps)
         mode.vm ? label('所有对话仅使用虚拟机。连接失败时不会改用本机。','VM only for all chats. No local fallback.') :
         label('所有对话使用本机或本机浏览器。开启后会自动检查并安装缺失的 WSL 内依赖，必要时启动已配置的虚拟机。','Local apps and browser for all chats. Enabling installs missing dependencies in WSL and starts configured VMs if needed.')}</small>
       {mode.vm && !mode.disabled && <>
-        <span aria-live="polite">{english ? mode.status : status[mode.status] ?? mode.status}</span>
+        <span aria-live="polite">{english && !mode.status.startsWith('docker-') ? mode.status : status[mode.status] ?? mode.status}</span>
+        {mode.status==='docker-permission' && mode.dockerUser && <div>
+          {label('将 WSL 用户','Adding WSL user')} <bdi>{mode.dockerUser}</bdi>
+          {label(' 加入 docker 组会长期授予相当于该发行版 root 的权限。仅限可信用户。',' to the docker group grants persistent root-equivalent access in this distribution. Trusted users only.')}
+          {!view.locked && !mode.busy && <button type="button" disabled={switching}
+            onClick={()=>void request('grant-docker',mode.dockerUser)}>{label('同意加入 docker 组并重试','Approve docker group access and retry')}</button>}
+        </div>}
         {!view.locked && !mode.busy && <button type="button" disabled={switching} onClick={()=>void request('prepare')}>{label('重新检查并修复','Check and repair')}</button>}
       </>}
     </div>}
