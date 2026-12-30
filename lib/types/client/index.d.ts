@@ -16,6 +16,7 @@ export interface LauncherSettingsInjected {
 }
 /** Launcher form, Skill catalog, the Host's stale-plan threshold. */
 export interface LauncherInjected {
+    computerSession: string;
     hooks: {
         actionForm: ConfigForm<ActionSettings>;
     };

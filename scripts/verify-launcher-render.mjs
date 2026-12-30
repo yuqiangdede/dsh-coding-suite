@@ -20,6 +20,7 @@ const react = {
 }
 const registered = []
 globalThis.window = { __ModuleLoader__: { load: entry => registered.push(entry) } }
+globalThis.__DSH_SUITE_WINDOWS_UIA__ = true
 await import(new URL('../lib/client.js', import.meta.url).href)
 assert.equal(registered.length, 1)
 const mod = registered[0].factory(name => {
@@ -52,13 +53,14 @@ mod.apply(ctx)
 const mount = mounts.find(x => x.options.name === 'conversation.input.dock')
 assert(mount)
 const injected = mount.options.inject('test-session')
+let messages = []
 const render = () => { cursor = 0; return mount.component({
   ...injected,
   t: key => key,
   useActionForm: selector => selector(form),
   useInput: selector => selector({ phase: 'plain', draft: '', attachmentIds: [] }),
   useSession: selector => selector({ running: false }),
-  useConversation: selector => selector({ views: new Map([['chat', { messages: [] }]]) }),
+  useConversation: selector => selector({ views: new Map([['chat', { messages }]]) }),
   useProjection: () => [],
   useWorkflow: selector => selector({ item: null }),
   inputActions: {
@@ -94,7 +96,14 @@ assert.equal(buttons.filter(x => x.props.children === 'Bug排查').length, 2, 'd
 assert.equal(buttons.filter(x => x.props.children === '需求讨论').length, 2)
 assert.equal(buttons.filter(x => x.props.children === '修复').length, 2, 'repair appears in common and development')
 assert.equal(buttons.filter(x => x.props.children === '继续').length, 0, 'ninth Common action starts collapsed')
-const overflow = buttons.filter(x => x.props['aria-expanded'] === false)
+const desktop = buttons.find(x => x.props.children === '电脑操控')
+assert.equal(desktop.props['aria-expanded'], false)
+desktop.props.onClick()
+nodes.length = 0
+visit(render())
+assert.ok(nodes.some(x => x.type?.name === 'ComputerPanel' && x.props.session))
+desktop.props.onClick()
+const overflow = buttons.filter(x => x !== desktop && x.props['aria-expanded'] === false)
 assert.equal(overflow.length, 3, 'Common, Requirements Analysis and Development offer independent More controls')
 for (const button of overflow) button.props.onClick()
 nodes.length = 0
@@ -132,4 +141,23 @@ const [operations, revision] = mutations[0]
 assert.equal(revision, 7)
 assert.deepEqual(operations[0].path, ['layoutJson'])
 assert.equal(JSON.parse(operations[0].value).visibleGroups.documents, true)
+inserted=''
+const repair=nodes.find(x=>x.type==='button' && x.props.children==='修复')
+assert.ok(repair)
+repair.props.onClick()
+await new Promise(resolve=>setImmediate(resolve))
+assert.ok(inserted.includes('只修复'))
+for (const command of ['/implement','/diagnosing-bugs','/project-runtime-acceptance',inserted]) {
+  messages = [{role:'user',text:command}]
+  nodes.length=0
+  visit(render())
+  const runtime=nodes.find(x=>x.type==='button' && String(x.props.children).includes('运行时验收'))
+  assert.ok(runtime,command)
+  assert.ok(!nodes.some(x=>x.type?.name==='ComputerPanel'))
+  runtime.props.onClick()
+  nodes.length=0
+  visit(render())
+  assert.ok(nodes.some(x=>x.type?.name==='ComputerPanel' && x.props.session==='test-session' && x.props.workflow))
+  desktop.props.onClick()
+}
 console.log('OK grouped launcher: fixed common row, business groups, persisted visibility toggle, and supplement draft sources')

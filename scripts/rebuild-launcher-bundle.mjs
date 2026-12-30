@@ -7,7 +7,7 @@
  * npm install --prefix .build-tools --no-save --no-package-lock typescript@5.9.3
  */
 import { createRequire } from 'node:module'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { buildActionTables } from './build-action-bundle.mjs'
 
@@ -143,6 +143,7 @@ bundle = cutIfPresent(bundle, '\t\t//#region lib/types/client/WorkflowPanel.js\n
 for (const [name, file] of [
   ['workspace-folders', 'workspace-folders.ts'], ['WorkspaceFolders', 'WorkspaceFolders.tsx'],
   ['SshProfiles', 'SshProfiles.tsx'],
+  ['ComputerPanel', 'ComputerPanel.tsx'],
 ]) {
   const marker = '\t\t//#region lib/types/client/' + name + '.js\n'
   if (!bundle.includes(marker)) bundle = expectReplace(bundle, settingsMarker, marker + '\t\t//#endregion\n' + settingsMarker, name)
@@ -182,6 +183,14 @@ bundle = buildActionTables(bundle)
 write('lib/client.js', bundle)
 
 let host = read('lib/index.js').replace(/\r\n/g, '\n')
+mkdirSync(resolve(root, 'lib/computer-use'), {recursive:true})
+for (const name of ['host','tasks','windows','vision','ocr','browser','noca','setup']) write('lib/computer-use/' + name + '.js', transpile('src/computer-use/' + name + '.ts'))
+write('lib/computer-use/install.sh',read('src/computer-use/install.sh').replace(/\r\n/g,'\n'))
+write('lib/computer-use/windows.ps1', read('src/computer-use/windows.ps1'))
+if (!host.includes('mountDesktop(ctx);')) {
+  host = 'import { mountDesktop } from "./computer-use/host.js";\n' +
+    expectReplace(host, 'function apply(ctx, config) {', 'function apply(ctx, config) {\n\tmountDesktop(ctx);', 'desktop host')
+}
 if (!host.includes('mountSshProfiles(ctx);')) {
   host = expectReplace(host, 'function apply(ctx, config) {',
     'function apply(ctx, config) {\n\tmountSshProfiles(ctx);', 'Host SSH profile mount')
@@ -210,6 +219,8 @@ if (!host.includes('content: content + "\\n\\n" + artifactRouting')) {
 write('lib/index.js', host)
 
 let declarations = read('lib/types/client/index.d.ts')
+if (!declarations.includes('computerSession: string;')) declarations = expectReplace(declarations,
+  'export interface LauncherInjected {', 'export interface LauncherInjected {\n    computerSession: string;', 'desktop session')
 if (!declarations.includes('layoutJson?: string;')) declarations = expectReplace(declarations, '    actionsJson?: string;',
   '    actionsJson?: string;\n    layoutJson?: string;', 'declaration config')
 if (!declarations.includes('    saveConfiguration:')) declarations = expectReplace(declarations,

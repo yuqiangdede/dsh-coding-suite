@@ -28,6 +28,7 @@ export interface LauncherSettingsInjected {
 }
 /** Launcher form, Skill catalog, and Host's stale-plan threshold. */
 export interface LauncherInjected {
+  computerSession: string
   hooks: { actionForm: ConfigForm<ActionSettings> }
   fetchSkillNames: ()=>Promise<readonly string[]>
   projectRoot: string | undefined
@@ -73,6 +74,7 @@ export function apply(ctx: ClientContext): void {
   ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
     name: 'conversation.input.dock', locale: 'mattSkillLauncher', id: 'matt-skill-launcher', order: 1,
     inject: (sessionId): LauncherInjected => ({
+        computerSession: (globalThis as { __DSH_SUITE_WINDOWS_UIA__?: boolean }).__DSH_SUITE_WINDOWS_UIA__ ? sessionId : '',
         hooks: { actionForm: form },
         todoStaleMs: deployment.todoStaleMs,
         projectRoot: ctx.sessions.list.getSnapshot().byId[sessionId]?.cwd

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>DSH disposable VM fixture</title>
+<form>
+  <label>DSH fixture web <input aria-label="DSH fixture web" required autocomplete="off"></label>
+  <button>DSH fixture submit</button>
+</form>
+<h1 aria-live="polite">Waiting</h1>
+<script>
+let submissions = 0
+document.querySelector('input').oninput = event => {
+  document.querySelector('h1').textContent = 'Entered ' + event.target.value
+}
+document.querySelector('form').onsubmit = event => {
+  event.preventDefault()
+  document.querySelector('h1').textContent = ++submissions === 1
+    ? 'Accepted once ' + document.querySelector('input').value
+    : 'Duplicate submission'
+}
+</script>
+</html>

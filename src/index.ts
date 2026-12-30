@@ -15,6 +15,7 @@ import { LAUNCHER_CONFIG_GLOBAL, LauncherDeploymentFields, type LauncherDeployme
 import { registerCodingSuiteSkills, type CodingSuiteSkillConfig } from './skill-provider.ts'
 import { registerArtifactRoutingGuidance, registerSetupGuidance, registerWindowsPowerShellGuidance } from './windows-powershell.ts'
 import { mountSshProfiles } from './ssh-host.ts'
+import { mountDesktop } from './computer-use/host.ts'
 
 export * from './skill-provider.ts'
 
@@ -49,6 +50,7 @@ export const name = 'coding-suite'
  */
 export function apply(ctx: Context, config: CodingSuiteConfig): void {
   mountSshProfiles(ctx)
+  mountDesktop(ctx)
   // 1. Mount Bundled Skills & Pocket Specifications into Skill Registry
   ctx.inject(['skills'], (child) => {
     child.effect(() => registerCodingSuiteSkills(child, {

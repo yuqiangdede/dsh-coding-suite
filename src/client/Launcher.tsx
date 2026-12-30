@@ -5,6 +5,7 @@ import type { LauncherInjected } from './index.ts'
 import { chatEntries, createHistoryReader, recommend, withEvidence } from './contextual-actions.ts'
 import { LAUNCHER_GROUPS, actionsForGroup, defaultLauncherLayout, fittedActionCount, parseLauncherLayout, type GroupId } from './launcher-layout.ts'
 import css from './Launcher.module.css'
+import { ComputerPanel, ComputerProgress } from './ComputerPanel.tsx'
 type Props = PropsRuntime<'conversation.input.dock'> & PropsLocale<'mattSkillLauncher'> & InjectFace<LauncherInjected>
 
 const ARCHIFY_DIAGRAM_TYPES = [
@@ -93,8 +94,9 @@ function TodoWarning({ useProjection, sessionRunning, todoStaleMs, t }:
 
 export function Launcher({
   useInput, useConversation, useSession, useProjection, inputActions, useActionForm, fetchSkillNames,
-  saveLayout, todoStaleMs, t,
+  saveLayout, todoStaleMs, t, computerSession,
 }: Props) {
+  const [computerOpen, setComputerOpen] = useState(false)
   const snapshot = useActionForm(x => x)
   const plainInput = useInput(x => x.phase === 'plain')
   const hasDraft = useInput(x => x.draft.length > 0)
@@ -439,7 +441,19 @@ export function Launcher({
       <button type="button" className={css.action} onClick={() => setImageAction(null)}>{t('cancelCommon')}</button>
     </div>
   </div>
+  const lastAction = history.at(-1)?.id
+  const workflow = lastAction && ['execute','bug','review-fix','health-acceptance'].includes(lastAction)
+    ? historyGroups[0]?.label : undefined
   return <div ref={rootRef} className={css.root} data-matt-skill-launcher>
+    {computerOpen && <ComputerPanel key={computerSession} session={computerSession} english={english} workflow={workflow}
+      draft={report=>{
+        if (!available || commandLock.current || draftStartsWithCommand) { setNotice(t('draftChanged')); return }
+        const span = inputActions.captureInsertion()
+        if (span.start !== span.end || !inputActions.insertText((hasDraft ? '\n\n' : '') + report,span)) {
+          setNotice(t('draftChanged')); return
+        }
+        inputActions.persistDraft()
+      }} />}
     {(hasActions || historyGroups.length > 0) && <div className={css.groupToggles}>
       {hasActions && <div className={css.groupControls} role="group" aria-label={t('groupVisibility')}>
         <span className={css.groupToggleLabel}>{t('groupVisibility')}</span>
@@ -456,6 +470,11 @@ export function Launcher({
           {t(group.label)}
           {!layout.visibleGroups[group.id] && groupHasRecommendation(group.id) ? ' •' : ''}
         </button>)}
+        {computerSession && <button type="button" className={css.utilityAction} aria-expanded={computerOpen}
+          onClick={() => setComputerOpen(open => !open)}>{english ? 'Computer control' : '电脑操控'}</button>}
+        {computerSession && !computerOpen && <ComputerProgress key={computerSession} session={computerSession} english={english} />}
+        {computerSession && workflow && !sessionRunning && <button type="button" className={css.utilityAction}
+          onClick={() => setComputerOpen(true)}>{workflow} · {english ? 'Runtime verification' : '运行时验收'}</button>}
         <button type="button" data-setup-action="initialize"
           className={css.utilityAction}
           aria-label={t('setupLabel')} title={t('setupReady')}

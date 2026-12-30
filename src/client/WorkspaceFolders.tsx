@@ -134,7 +134,7 @@ const WORKSPACE_FOLDER_STYLE = `
 .dsh-csf-list label>span:first-of-type{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dsh-csf-list small{opacity:.75}
 .dsh-csf-manager button:disabled{opacity:.45}
-.dsh-csf-controls{flex:none;max-height:42vh;overflow:auto;font-size:12px;padding:0 8px}
+.dsh-csf-controls{flex:none;max-height:42vh;overflow:auto;overscroll-behavior-y:contain;font-size:12px;padding:0 8px}
 .dsh-csf-root-drop{order:2147483647;margin:4px 6px 8px;padding:6px 8px;font-size:12px;border:1px dashed var(--dsw-alias-border-l3);border-radius:5px}
 .dsh-csf-root-drop[data-dsh-csf-drop]{background:var(--dsw-alias-interactive-bg-hover-accent);border-color:var(--dsw-alias-border-selected)}
 [data-dsh-csf-root-header]{outline:1px dashed var(--dsw-alias-border-selected);outline-offset:-1px;border-radius:5px}
@@ -496,7 +496,10 @@ export function WorkspaceFoldersSidebar({ t, wide, useWorkspaces, useSessions, u
       targets.folders)}
     {createPortal(<>
       {creatingRoot && renderNameForm({ kind: 'create', parent: null }, () => setPanel(null))}
-      {managing && <div className="dsh-csf-manager" onKeyDown={event => {
+      {/* Keep native scrolling inside the panel before the host routes wheel events to conversations. */}
+      {managing && <div className="dsh-csf-manager" onWheel={event => {
+        if (!event.ctrlKey) event.stopPropagation()
+      }} onKeyDown={event => {
         if (event.key === 'Escape') { event.stopPropagation(); setManaging(false) }
       }}>
         <div className="dsh-csf-actions">

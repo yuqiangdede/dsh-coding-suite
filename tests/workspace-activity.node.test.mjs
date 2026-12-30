@@ -148,6 +148,14 @@ test('shipped sidebar hides from the workspace menu, searches, restores and pers
   menu.resolve({ workspaceId: 'a' })[0].run()
   assert.deepEqual(JSON.parse(saved).hidden, ['workspace:a'])
   render().find(p => p.title === 'folderManage').onClick()
+  const manager = render().find(p => p.className === 'dsh-csf-manager')
+  for (const deltaY of [-100, 100]) {
+    const event = new Event('wheel', { cancelable: true })
+    Object.assign(event, { deltaY })
+    manager.onWheel(event)
+    assert.equal(event.cancelBubble, true, 'sidebar must not redirect the wheel to conversations')
+    assert.equal(event.defaultPrevented, false, 'native list scrolling stays enabled')
+  }
   render().find(p => p.type === 'search').onChange({ target: { value: 'A' } })
   const boxes = render().filter(p => p.type === 'checkbox')
   assert.equal(boxes.length, 1)
