@@ -533,3 +533,7 @@ ACTION:xlsx 与 SKILL:markdown-to-xlsx：根据用户要求参照仓库 MD转Wor
 ACTION:visio（含按钮提示词、输入提示）、SKILL:diagram-to-visio（SKILL.md）和配套脚本 scripts/convert.py、scripts/vsdx.py 均按本次用户需求在仓库内原创，未引入外部 Skill 或提示词。个人作者未知，许可沿用项目 MIT。
 
 - `src/client/noca-repair-prompt.ts`｜NOCA 通用安装与修复提示词｜本地编写，依据用户在本次会话确认的通用版全文，基线为首次引入提交，日期以 Git 记录为准。无外部上游路径或版本，独立许可未知。
+
+## 2026-12-30 Matt Pocock Skills 同步
+
+[mattpocock/skills](https://github.com/mattpocock/skills/tree/558baad362af1352fb24c7998d758ba15ed8d581)（Matt Pocock，MIT，1.3.2）从 `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` 更新到 `558baad362af1352fb24c7998d758ba15ed8d581`。39 项中新增 `ea`、`perfect-docs`，移除 `chief-of-staff`、`setup-pre-commit` 及 teach 已删除的词汇表模板。补齐各目录 MIT 许可。ask-matt、code-review、domain-modeling、implement、improve-codebase-architecture、setup-matt-pocock-skills 的冲突段保留 DSH 规则。原件见 `assets/skills/_upstream/matt/skills`，本次按 LF 统一换行后计算 SHA-256，路径和双方摘要见[逐文件清单](../../../assets/skills/matt-source.json)。

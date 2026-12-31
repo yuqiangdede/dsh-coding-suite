@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/mattpocock/skills",
-  "revision": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
-  "previousRevision": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
+  "revision": "558baad362af1352fb24c7998d758ba15ed8d581",
+  "previousRevision": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
   "packageVersion": "1.3.2",
-  "importedOn": "2026-11-03",
+  "importedOn": "2026-12-30",
   "license": "MIT",
   "licenseFile": "MATT-LICENSE",
   "rawSnapshot": "assets/skills/_upstream/matt/skills",
@@ -28,9 +28,10 @@
     "triage",
     "wayfinder",
     "wizard",
-    "chief-of-staff",
     "claude-handoff",
+    "ea",
     "loop-me",
+    "perfect-docs",
     "setup-ts-deep-modules",
     "software-factory",
     "writing-beats",
@@ -39,7 +40,6 @@
     "git-guardrails-claude-code",
     "migrate-to-shoehorn",
     "scaffold-exercises",
-    "setup-pre-commit",
     "grill-me",
     "grilling",
     "handoff",
@@ -52,656 +52,686 @@
     {
       "path": "assets/skills/ask-matt/agents/openai.yaml",
       "upstreamPath": "skills/engineering/ask-matt/agents/openai.yaml",
-      "upstreamSha256": "d30cfa5b0e84e2ca10b8d263b9dfcc13c3aa089ae6bc26096bc549fc037d274e",
-      "localSha256": "d30cfa5b0e84e2ca10b8d263b9dfcc13c3aa089ae6bc26096bc549fc037d274e"
+      "upstreamSha256": "bdffbc5a0a99ed1b6ef3253d251d755fd18162b9845972e380007f844b09b05c",
+      "localSha256": "bdffbc5a0a99ed1b6ef3253d251d755fd18162b9845972e380007f844b09b05c"
     },
     {
       "path": "assets/skills/ask-matt/PHASE-BOUNDARIES.md",
       "upstreamPath": "skills/engineering/ask-matt/PHASE-BOUNDARIES.md",
-      "upstreamSha256": "4e2a891beb182df8c2eb2a7dfbff20ba43ae008d29c77ac41b005181018f7ccd",
-      "localSha256": "4e2a891beb182df8c2eb2a7dfbff20ba43ae008d29c77ac41b005181018f7ccd"
+      "upstreamSha256": "a8aa20158609ef39e2b308b6ba0660c91066838d07a867202e63a7744a88a3ed",
+      "localSha256": "a8aa20158609ef39e2b308b6ba0660c91066838d07a867202e63a7744a88a3ed"
     },
     {
       "path": "assets/skills/ask-matt/SKILL.md",
       "upstreamPath": "skills/engineering/ask-matt/SKILL.md",
-      "upstreamSha256": "9153a87908838ed24838c16da0eaeec46877f3ab701efdeefea7a5579a4a474d",
+      "upstreamSha256": "e2256c5fe1e7a0e674eb7eb3fb5e0c70462d09cfd6ceb3dbe0afcaecc1cdbfbe",
       "localSha256": "4bdccc7a3a1ca899c0ca1a180a4fa79db46a4717bae1fce315b2fbf04cb10c83"
     },
     {
       "path": "assets/skills/code-review/agents/openai.yaml",
       "upstreamPath": "skills/engineering/code-review/agents/openai.yaml",
-      "upstreamSha256": "3f72329747a916ac8ab2b4004490c79e1be6774a8a83e5b258d6ddc7e866abfe",
-      "localSha256": "3f72329747a916ac8ab2b4004490c79e1be6774a8a83e5b258d6ddc7e866abfe"
+      "upstreamSha256": "8229ca854e11dc8e6aef2131ee03f31fb1561cf905fab9ccc325180cf3331352",
+      "localSha256": "8229ca854e11dc8e6aef2131ee03f31fb1561cf905fab9ccc325180cf3331352"
     },
     {
       "path": "assets/skills/code-review/SKILL.md",
       "upstreamPath": "skills/engineering/code-review/SKILL.md",
-      "upstreamSha256": "36847f010579f3bccd54c49793e1fd043f10cc49b4607bac5a3067522e528b91",
-      "localSha256": "848a57d865c4fb3a4f4d59f7fe2b8c8014020843c31543b931e2298c7d75a332"
+      "upstreamSha256": "a3f74e069e9f8fc81fd11471dd16f4002f81bd7abb84c4879a4461b5f17bba81",
+      "localSha256": "00f70d93995a6b036386944954beab5ae072e1479043f337c9dacbbc621eacac"
     },
     {
       "path": "assets/skills/codebase-design/agents/openai.yaml",
       "upstreamPath": "skills/engineering/codebase-design/agents/openai.yaml",
-      "upstreamSha256": "967df5c80a2a00e8fea9ce0e7914fb57114c93d16baa3b7743347a4dfeed61fc",
-      "localSha256": "967df5c80a2a00e8fea9ce0e7914fb57114c93d16baa3b7743347a4dfeed61fc"
+      "upstreamSha256": "edebc9e4fcfe102114012575eaa9600b9b5fd08c311664f389c36e7bc717740f",
+      "localSha256": "edebc9e4fcfe102114012575eaa9600b9b5fd08c311664f389c36e7bc717740f"
     },
     {
       "path": "assets/skills/codebase-design/DEEPENING.md",
       "upstreamPath": "skills/engineering/codebase-design/DEEPENING.md",
-      "upstreamSha256": "a67260cb384580b60430486edeb47a6e656ea5f8a42b7196b24461459031f00c",
-      "localSha256": "a67260cb384580b60430486edeb47a6e656ea5f8a42b7196b24461459031f00c"
+      "upstreamSha256": "f3dd099ce99289bd213914d8ee3e2429b78309c3957ca4583f7659551b1d53c1",
+      "localSha256": "f3dd099ce99289bd213914d8ee3e2429b78309c3957ca4583f7659551b1d53c1"
     },
     {
       "path": "assets/skills/codebase-design/DESIGN-IT-TWICE.md",
       "upstreamPath": "skills/engineering/codebase-design/DESIGN-IT-TWICE.md",
-      "upstreamSha256": "43e788220bde5ce60c5f8932b6bde7a758ed63e22ddc0d658dbf6460d8950a6c",
-      "localSha256": "43e788220bde5ce60c5f8932b6bde7a758ed63e22ddc0d658dbf6460d8950a6c"
+      "upstreamSha256": "c222ab5a82e0405672eb9062d62496139a08828e45d07fc5f18e4952c10fac1a",
+      "localSha256": "c222ab5a82e0405672eb9062d62496139a08828e45d07fc5f18e4952c10fac1a"
     },
     {
       "path": "assets/skills/codebase-design/SKILL.md",
       "upstreamPath": "skills/engineering/codebase-design/SKILL.md",
-      "upstreamSha256": "362b0bec828219d9f4b08ca7c466164e67253bdd817359258e60d2e9c5692a8f",
-      "localSha256": "362b0bec828219d9f4b08ca7c466164e67253bdd817359258e60d2e9c5692a8f"
+      "upstreamSha256": "2c20617f87ec8af6a434859f381b2f061a69b530444e74eb39e78bb016a6d1e2",
+      "localSha256": "2c20617f87ec8af6a434859f381b2f061a69b530444e74eb39e78bb016a6d1e2"
     },
     {
       "path": "assets/skills/diagnosing-bugs/agents/openai.yaml",
       "upstreamPath": "skills/engineering/diagnosing-bugs/agents/openai.yaml",
-      "upstreamSha256": "167ab1659754b8c53706ecca7502ccc7fb219ff14f0c36bfb1db05ae31a8ac58",
-      "localSha256": "167ab1659754b8c53706ecca7502ccc7fb219ff14f0c36bfb1db05ae31a8ac58"
+      "upstreamSha256": "3e430dbe4334a87597488c060cb3dc3786bb00c9182877d6f5ec41f62490e90b",
+      "localSha256": "3e430dbe4334a87597488c060cb3dc3786bb00c9182877d6f5ec41f62490e90b"
     },
     {
       "path": "assets/skills/diagnosing-bugs/scripts/hitl-loop.template.sh",
       "upstreamPath": "skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh",
-      "upstreamSha256": "063ef14e7212113c7778258172e7c76e963926963e448934048f505d6e576e8f",
-      "localSha256": "063ef14e7212113c7778258172e7c76e963926963e448934048f505d6e576e8f"
+      "upstreamSha256": "35103539fc36873eea36074769ad454f9379d6fc8b2dc0e26ce987fd3bfe5503",
+      "localSha256": "35103539fc36873eea36074769ad454f9379d6fc8b2dc0e26ce987fd3bfe5503"
     },
     {
       "path": "assets/skills/diagnosing-bugs/SKILL.md",
       "upstreamPath": "skills/engineering/diagnosing-bugs/SKILL.md",
-      "upstreamSha256": "aa87b0ac245c6d1b203c4678eb34dc101af02291448780c55c5e58ccc1619bd7",
+      "upstreamSha256": "849198df88cdb65fd0d97236604c1fca7ff2f22d2f705f9724a800d0266b118d",
       "localSha256": "ff625a106e23f21eb202ae786079aabbeca1c15d38049d1592fdaddb74ca8349"
     },
     {
       "path": "assets/skills/domain-modeling/ADR-FORMAT.md",
       "upstreamPath": "skills/engineering/domain-modeling/ADR-FORMAT.md",
-      "upstreamSha256": "b7021c31a1c2485b07356a8110fd1fd1ae4facbab3e210983789f425f867d95b",
-      "localSha256": "b7021c31a1c2485b07356a8110fd1fd1ae4facbab3e210983789f425f867d95b"
+      "upstreamSha256": "76f8be226ec34c6dbc298f6cdecade75f012b30001ff13cf0ca3a620761656b4",
+      "localSha256": "76f8be226ec34c6dbc298f6cdecade75f012b30001ff13cf0ca3a620761656b4"
     },
     {
       "path": "assets/skills/domain-modeling/agents/openai.yaml",
       "upstreamPath": "skills/engineering/domain-modeling/agents/openai.yaml",
-      "upstreamSha256": "ce496c77c77a090877bff10f198c9770fb52e23088351350ea0826380f948ff8",
-      "localSha256": "ce496c77c77a090877bff10f198c9770fb52e23088351350ea0826380f948ff8"
+      "upstreamSha256": "f6bf2aa996c6e6f53fdd0708e18a0d16a56aed8322cca59fedbe3c0d2c75f06b",
+      "localSha256": "f6bf2aa996c6e6f53fdd0708e18a0d16a56aed8322cca59fedbe3c0d2c75f06b"
     },
     {
       "path": "assets/skills/domain-modeling/GLOSSARY-FORMAT.md",
       "upstreamPath": "skills/engineering/domain-modeling/GLOSSARY-FORMAT.md",
-      "upstreamSha256": "61fa9f6f9231070461dd4f7d4cfad377c33013c1e5668e1e6c0a8e4500944b3b",
-      "localSha256": "61fa9f6f9231070461dd4f7d4cfad377c33013c1e5668e1e6c0a8e4500944b3b"
+      "upstreamSha256": "479bb4d9cae0ef5cca8fa23ffb5ed5b1b93b41490878315551ceb0c727146cb6",
+      "localSha256": "479bb4d9cae0ef5cca8fa23ffb5ed5b1b93b41490878315551ceb0c727146cb6"
     },
     {
       "path": "assets/skills/domain-modeling/SKILL.md",
       "upstreamPath": "skills/engineering/domain-modeling/SKILL.md",
-      "upstreamSha256": "b62d997256cc073e123d4303da8e9db00db0e28de9739660ca3e55ab76e09cdb",
-      "localSha256": "fedea0e1ab5370672bbcae97b87063c9ccfee7ca957bbfdc57868d5830f7688d"
+      "upstreamSha256": "52fa37ac49e192742ebb8b58fae5cc32d06f6a634b02ea6ea546afbd704778a3",
+      "localSha256": "1d7071ffc820390657e4c1c59f87ad0efd72e61f49151bc8f39123f9f6b26131"
     },
     {
       "path": "assets/skills/grill-with-docs/agents/openai.yaml",
       "upstreamPath": "skills/engineering/grill-with-docs/agents/openai.yaml",
-      "upstreamSha256": "81e6af95559517a292767439da8f46a468b4d88a6773a3316d511a428eb16ff3",
-      "localSha256": "81e6af95559517a292767439da8f46a468b4d88a6773a3316d511a428eb16ff3"
+      "upstreamSha256": "94cd0ab161fb468a836349f5ed482ba58ce8e709a05c57ce533d739dbd35cca9",
+      "localSha256": "94cd0ab161fb468a836349f5ed482ba58ce8e709a05c57ce533d739dbd35cca9"
     },
     {
       "path": "assets/skills/grill-with-docs/SKILL.md",
       "upstreamPath": "skills/engineering/grill-with-docs/SKILL.md",
-      "upstreamSha256": "abc0fa7948db18b5fb0e1cc1c522ac5ff47d874e2da1e5df60619d79be11f38b",
-      "localSha256": "abc0fa7948db18b5fb0e1cc1c522ac5ff47d874e2da1e5df60619d79be11f38b"
+      "upstreamSha256": "7de372c13488f1ee96cc11cd8907b56b6809cc93eef776eeddd37de6b6cbe3fe",
+      "localSha256": "7de372c13488f1ee96cc11cd8907b56b6809cc93eef776eeddd37de6b6cbe3fe"
     },
     {
       "path": "assets/skills/implement/agents/openai.yaml",
       "upstreamPath": "skills/engineering/implement/agents/openai.yaml",
-      "upstreamSha256": "8494f83602c58f8ab33d047d0516cdb90b8c29e6d564de0cef810daaca378bcb",
-      "localSha256": "8494f83602c58f8ab33d047d0516cdb90b8c29e6d564de0cef810daaca378bcb"
+      "upstreamSha256": "8970a8596ade0c28ab427f41a4ea242d6bdf6186c59ebf55e1238dbecaab79dc",
+      "localSha256": "8970a8596ade0c28ab427f41a4ea242d6bdf6186c59ebf55e1238dbecaab79dc"
     },
     {
       "path": "assets/skills/implement/SKILL.md",
       "upstreamPath": "skills/engineering/implement/SKILL.md",
-      "upstreamSha256": "83042ad79e3d7ce616124bf59a38a5ebe79417adb36bedfc4e6223aab783be8c",
+      "upstreamSha256": "0e058861263cb768724e3bbe1a768e10e414268a3a3c617911cd9a8674f6ab69",
       "localSha256": "759a8f4e14354725687aff4f291d571caa8121b966a794161c916b5d3ade097a"
     },
     {
       "path": "assets/skills/implement-spec/agents/openai.yaml",
       "upstreamPath": "skills/engineering/implement-spec/agents/openai.yaml",
-      "upstreamSha256": "143db4aaaee1dfee7db6da5dab41501fb3852be498fb719dd52f1e21f29a383f",
-      "localSha256": "143db4aaaee1dfee7db6da5dab41501fb3852be498fb719dd52f1e21f29a383f"
+      "upstreamSha256": "fd41efb42c60c96320d6531be7e4bf15cbf5518cd652d57dff27ccffa46988e9",
+      "localSha256": "fd41efb42c60c96320d6531be7e4bf15cbf5518cd652d57dff27ccffa46988e9"
     },
     {
       "path": "assets/skills/implement-spec/SKILL.md",
       "upstreamPath": "skills/engineering/implement-spec/SKILL.md",
-      "upstreamSha256": "cdf23fc6e55aff30d5dd1e032da421eb4f2275739f0c9acd35b46b76eb514507",
-      "localSha256": "cdf23fc6e55aff30d5dd1e032da421eb4f2275739f0c9acd35b46b76eb514507"
+      "upstreamSha256": "345e208863ad4a5404e0a323b2db3b1d974993e1e9f1c49b3044e835a75d3db0",
+      "localSha256": "345e208863ad4a5404e0a323b2db3b1d974993e1e9f1c49b3044e835a75d3db0"
     },
     {
       "path": "assets/skills/improve-codebase-architecture/agents/openai.yaml",
       "upstreamPath": "skills/engineering/improve-codebase-architecture/agents/openai.yaml",
-      "upstreamSha256": "6b69701fc3f4f31ec626c1ae5c090dc5c640fab147a63be81b575c2f9c5231fa",
-      "localSha256": "6b69701fc3f4f31ec626c1ae5c090dc5c640fab147a63be81b575c2f9c5231fa"
+      "upstreamSha256": "c8cb20f68ebf0edb4e497bc11ae5fcaa196004e661cd189015b04f4109ced7f1",
+      "localSha256": "c8cb20f68ebf0edb4e497bc11ae5fcaa196004e661cd189015b04f4109ced7f1"
     },
     {
       "path": "assets/skills/improve-codebase-architecture/HTML-REPORT.md",
       "upstreamPath": "skills/engineering/improve-codebase-architecture/HTML-REPORT.md",
-      "upstreamSha256": "870acb4262373ae536af7d1f4a9b56d33e7e7faa632bd425c09edb4f897fb828",
-      "localSha256": "870acb4262373ae536af7d1f4a9b56d33e7e7faa632bd425c09edb4f897fb828"
+      "upstreamSha256": "93f587c336652b10b7b9bcfebec5aa7b41f63230ef0f4ef38cc99e119a8e1a9c",
+      "localSha256": "93f587c336652b10b7b9bcfebec5aa7b41f63230ef0f4ef38cc99e119a8e1a9c"
     },
     {
       "path": "assets/skills/improve-codebase-architecture/SKILL.md",
       "upstreamPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
-      "upstreamSha256": "ab526ca26246137fe96048b072d93aeff45f763da5e6c0eca5e51012dfd34433",
-      "localSha256": "e0581979e13a7c328980e75a24df3c987b929c060943411baf0bc3d107247f29"
+      "upstreamSha256": "8617e4fe3fcbf5d5bcdd21999165cf72573c25b61e545779c84acdd76c8309f2",
+      "localSha256": "7938164cb40c72d580e46f5c779b41a01f53d3adc0a4246ef6e3701363d0a380"
     },
     {
       "path": "assets/skills/pr/agents/openai.yaml",
       "upstreamPath": "skills/engineering/pr/agents/openai.yaml",
-      "upstreamSha256": "33b71355c3ec06963d9a276baff9e9bf89a1ac69a5b9489a368c95021a8d6cc4",
-      "localSha256": "33b71355c3ec06963d9a276baff9e9bf89a1ac69a5b9489a368c95021a8d6cc4"
+      "upstreamSha256": "2295b586624db4ef546f3fd4695492f039d941a46d8a1593a702ce3ca511b8ad",
+      "localSha256": "2295b586624db4ef546f3fd4695492f039d941a46d8a1593a702ce3ca511b8ad"
     },
     {
       "path": "assets/skills/pr/CREDITS.md",
       "upstreamPath": "skills/engineering/pr/CREDITS.md",
-      "upstreamSha256": "f5b7f7ead794f672324eb6a2cdc6986840e452abf15d72938084b645074bd149",
-      "localSha256": "f5b7f7ead794f672324eb6a2cdc6986840e452abf15d72938084b645074bd149"
+      "upstreamSha256": "a7a087127665d7298a72280ef6e19c41ad8404523712a788c8dc3ab414bc2497",
+      "localSha256": "a7a087127665d7298a72280ef6e19c41ad8404523712a788c8dc3ab414bc2497"
     },
     {
       "path": "assets/skills/pr/SKILL.md",
       "upstreamPath": "skills/engineering/pr/SKILL.md",
-      "upstreamSha256": "57658baca2e50e9cf98fdb6b74a51f2afd34b71019d516f7c5d45a51a28354b0",
+      "upstreamSha256": "ab63f1cf78647389edcd386c9427c5dfca27ed2836930c24773ffee834c19bcd",
       "localSha256": "0562c2ef1ca0a42747bac4fac9dca1a97539d731f2c21236469b8d2412cd015a"
     },
     {
       "path": "assets/skills/prototype/agents/openai.yaml",
       "upstreamPath": "skills/engineering/prototype/agents/openai.yaml",
-      "upstreamSha256": "cc1ce1ceaba1442c431dc76abb84b271ad72ecb94dcefee53130df742dc11787",
-      "localSha256": "cc1ce1ceaba1442c431dc76abb84b271ad72ecb94dcefee53130df742dc11787"
+      "upstreamSha256": "5af65e43ab41a350436697b81e27b7f848d36782043b73c322bb2c9fa9cc55dc",
+      "localSha256": "5af65e43ab41a350436697b81e27b7f848d36782043b73c322bb2c9fa9cc55dc"
     },
     {
       "path": "assets/skills/prototype/LOGIC.md",
       "upstreamPath": "skills/engineering/prototype/LOGIC.md",
-      "upstreamSha256": "8d7e31de7ce73b8e62f207e3f3ecbd90a7a54fdc728f8965f5f0739976f9959a",
-      "localSha256": "8d7e31de7ce73b8e62f207e3f3ecbd90a7a54fdc728f8965f5f0739976f9959a"
+      "upstreamSha256": "f61c7d249e786a79ef289018901c348271e1798dd0b0bc5607b5c6f4d4a01ab9",
+      "localSha256": "f61c7d249e786a79ef289018901c348271e1798dd0b0bc5607b5c6f4d4a01ab9"
     },
     {
       "path": "assets/skills/prototype/SKILL.md",
       "upstreamPath": "skills/engineering/prototype/SKILL.md",
-      "upstreamSha256": "f74ae01f4fc454d3a4ef21271920f1706e626271e715dda0559e489f45c792c3",
-      "localSha256": "f74ae01f4fc454d3a4ef21271920f1706e626271e715dda0559e489f45c792c3"
+      "upstreamSha256": "04a5df3294f0af9d45607555c356cb80853ae13c6e93cfa5eb7eb8f8e22aff7a",
+      "localSha256": "04a5df3294f0af9d45607555c356cb80853ae13c6e93cfa5eb7eb8f8e22aff7a"
     },
     {
       "path": "assets/skills/prototype/UI.md",
       "upstreamPath": "skills/engineering/prototype/UI.md",
-      "upstreamSha256": "5ea83263ba72174c9055d58045f053d6577c0db6802c1e15bd1468dd16f78a0b",
-      "localSha256": "5ea83263ba72174c9055d58045f053d6577c0db6802c1e15bd1468dd16f78a0b"
+      "upstreamSha256": "723211e878acbc7b6ff09755263f3295cde724ba902ff0064da41eed51d45ad3",
+      "localSha256": "723211e878acbc7b6ff09755263f3295cde724ba902ff0064da41eed51d45ad3"
     },
     {
       "path": "assets/skills/research/agents/openai.yaml",
       "upstreamPath": "skills/engineering/research/agents/openai.yaml",
-      "upstreamSha256": "73840328dfa6b689d81ee645d8aaf8570a0cc44d64a32b119ea6091d2828d412",
-      "localSha256": "73840328dfa6b689d81ee645d8aaf8570a0cc44d64a32b119ea6091d2828d412"
+      "upstreamSha256": "9b4c470d63221c1f68f22df70b83e2f12401b317babe0d1b7b5f24a974474d0d",
+      "localSha256": "9b4c470d63221c1f68f22df70b83e2f12401b317babe0d1b7b5f24a974474d0d"
     },
     {
       "path": "assets/skills/research/SKILL.md",
       "upstreamPath": "skills/engineering/research/SKILL.md",
-      "upstreamSha256": "4422d07f1375712f0ecfadc05e6210bad2880f1d36eab32f62760eed344f935a",
-      "localSha256": "4422d07f1375712f0ecfadc05e6210bad2880f1d36eab32f62760eed344f935a"
+      "upstreamSha256": "1f629e18ab899412683bc6a1c4efb4339999e27c2fdac328f26ee10a8c031d33",
+      "localSha256": "1f629e18ab899412683bc6a1c4efb4339999e27c2fdac328f26ee10a8c031d33"
     },
     {
       "path": "assets/skills/retro/agents/openai.yaml",
       "upstreamPath": "skills/engineering/retro/agents/openai.yaml",
-      "upstreamSha256": "61afaa61443da49b3ff8fcc9d04735362bfec03e213791226134a3a21a9c6fd3",
-      "localSha256": "61afaa61443da49b3ff8fcc9d04735362bfec03e213791226134a3a21a9c6fd3"
+      "upstreamSha256": "cb6fb9d7e6b4be5975f41f6def1dd00a1255bad5d9b02696b124c924a8b8745c",
+      "localSha256": "cb6fb9d7e6b4be5975f41f6def1dd00a1255bad5d9b02696b124c924a8b8745c"
     },
     {
       "path": "assets/skills/retro/SKILL.md",
       "upstreamPath": "skills/engineering/retro/SKILL.md",
-      "upstreamSha256": "42110f533f169026d037cf141b9f6c2752c6d914903be4758c38a68349e83e78",
-      "localSha256": "42110f533f169026d037cf141b9f6c2752c6d914903be4758c38a68349e83e78"
+      "upstreamSha256": "627dbb53d8d985bac9c0b13013e0f343ae975edd8ab0a213f6a18c649f2ff0e1",
+      "localSha256": "627dbb53d8d985bac9c0b13013e0f343ae975edd8ab0a213f6a18c649f2ff0e1"
     },
     {
       "path": "assets/skills/setup-matt-pocock-skills/agents/openai.yaml",
       "upstreamPath": "skills/engineering/setup-matt-pocock-skills/agents/openai.yaml",
-      "upstreamSha256": "53d0bf3786862a1cb5013ca78f12013b166d0819823dae0d3f9eb13eee2acdf2",
-      "localSha256": "53d0bf3786862a1cb5013ca78f12013b166d0819823dae0d3f9eb13eee2acdf2"
+      "upstreamSha256": "9527de0110541c45712319025155aeab8dc7d77c6ed6e5e83271bab1851ab939",
+      "localSha256": "9527de0110541c45712319025155aeab8dc7d77c6ed6e5e83271bab1851ab939"
     },
     {
       "path": "assets/skills/setup-matt-pocock-skills/domain.md",
       "upstreamPath": "skills/engineering/setup-matt-pocock-skills/domain.md",
-      "upstreamSha256": "20ee347cfcb4bd2266a8b747c11ca6c3dec85ff4cc38319de88cc3cadc12c80b",
-      "localSha256": "20ee347cfcb4bd2266a8b747c11ca6c3dec85ff4cc38319de88cc3cadc12c80b"
+      "upstreamSha256": "593a7042218689f1d24df89df14eaf0a20e19e0d0a7d479a01947ac78f0784b9",
+      "localSha256": "593a7042218689f1d24df89df14eaf0a20e19e0d0a7d479a01947ac78f0784b9"
     },
     {
       "path": "assets/skills/setup-matt-pocock-skills/issue-tracker-github.md",
       "upstreamPath": "skills/engineering/setup-matt-pocock-skills/issue-tracker-github.md",
-      "upstreamSha256": "f5d521ed1b95921613f5d2c10a98e64e91a752060a963964f0d943834e48fbb0",
-      "localSha256": "f5d521ed1b95921613f5d2c10a98e64e91a752060a963964f0d943834e48fbb0"
+      "upstreamSha256": "ba87daa828db9353ba130f75a5d116a4cac77cffd0b349bf9ab10db72a9e3eb3",
+      "localSha256": "ba87daa828db9353ba130f75a5d116a4cac77cffd0b349bf9ab10db72a9e3eb3"
     },
     {
       "path": "assets/skills/setup-matt-pocock-skills/issue-tracker-gitlab.md",
       "upstreamPath": "skills/engineering/setup-matt-pocock-skills/issue-tracker-gitlab.md",
-      "upstreamSha256": "7dbf98d4fa091dd56b00fdb2f453f241f9f077934bf96486a2951b0a2e04c463",
-      "localSha256": "7dbf98d4fa091dd56b00fdb2f453f241f9f077934bf96486a2951b0a2e04c463"
+      "upstreamSha256": "f18c649797b91d0d4e6848de74087c51c7cc332747ab1e4307ac4dcec26deedd",
+      "localSha256": "f18c649797b91d0d4e6848de74087c51c7cc332747ab1e4307ac4dcec26deedd"
     },
     {
       "path": "assets/skills/setup-matt-pocock-skills/issue-tracker-local.md",
       "upstreamPath": "skills/engineering/setup-matt-pocock-skills/issue-tracker-local.md",
-      "upstreamSha256": "a604b658f0730eae3107671b09323ed8382bd546e82dc3bedc265bccbeb35021",
-      "localSha256": "a604b658f0730eae3107671b09323ed8382bd546e82dc3bedc265bccbeb35021"
+      "upstreamSha256": "53615e49ad8a9d0bcfc2435274bff8c8e9802b769f2565f729324390b3d67f8d",
+      "localSha256": "53615e49ad8a9d0bcfc2435274bff8c8e9802b769f2565f729324390b3d67f8d"
     },
     {
       "path": "assets/skills/setup-matt-pocock-skills/SKILL.md",
       "upstreamPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
-      "upstreamSha256": "a5dd3406178c0e4cde95e3926ae07c6c6abd121587a674a12dc3b06cb5ed49dc",
-      "localSha256": "e98a753bdc6f7d9beb0290dce3bae35f971a8a3961ad873dac0b0eeeb4440c71"
+      "upstreamSha256": "f127d9014f637ee69c6544477c81835fa675da82490e06aff6d3e6028092cacd",
+      "localSha256": "95bade0dde24dbed42e46ee7505b7ba9e20df080f726a180a8fa696a6b6d8393"
     },
     {
       "path": "assets/skills/setup-matt-pocock-skills/triage-labels.md",
       "upstreamPath": "skills/engineering/setup-matt-pocock-skills/triage-labels.md",
-      "upstreamSha256": "713abcdd778059289bc4ed8278d14787f719707d429da716ae814e69a727843c",
-      "localSha256": "713abcdd778059289bc4ed8278d14787f719707d429da716ae814e69a727843c"
+      "upstreamSha256": "ae512af838c78b8750471c42cd2b20fa32319553e61d84c9a23d171b40ce14aa",
+      "localSha256": "ae512af838c78b8750471c42cd2b20fa32319553e61d84c9a23d171b40ce14aa"
     },
     {
       "path": "assets/skills/tdd/agents/openai.yaml",
       "upstreamPath": "skills/engineering/tdd/agents/openai.yaml",
-      "upstreamSha256": "f8e2afc1fbcd6a6e1178c30f290ca9f2286c949a0b74b8b68fd14f198b78ebac",
-      "localSha256": "f8e2afc1fbcd6a6e1178c30f290ca9f2286c949a0b74b8b68fd14f198b78ebac"
+      "upstreamSha256": "ea6f01cf1b8c06a4b0f5b649d74b1b8ce8685e72af1b38d70d877693e092af0b",
+      "localSha256": "ea6f01cf1b8c06a4b0f5b649d74b1b8ce8685e72af1b38d70d877693e092af0b"
     },
     {
       "path": "assets/skills/tdd/mocking.md",
       "upstreamPath": "skills/engineering/tdd/mocking.md",
-      "upstreamSha256": "73a10b6a26b56197c738a764c1e4205af98c74553f4a713795997f6bc35b917d",
-      "localSha256": "73a10b6a26b56197c738a764c1e4205af98c74553f4a713795997f6bc35b917d"
+      "upstreamSha256": "3ceb807fdf4a47d6a93d4d9a891e5ba6d362a6247bd08adc451feebfc17361ef",
+      "localSha256": "3ceb807fdf4a47d6a93d4d9a891e5ba6d362a6247bd08adc451feebfc17361ef"
     },
     {
       "path": "assets/skills/tdd/SKILL.md",
       "upstreamPath": "skills/engineering/tdd/SKILL.md",
-      "upstreamSha256": "969583080caf842ae86a53501a0091eced13fd89cad65d3aa75c09112318ff33",
-      "localSha256": "a2b833ea20b98fd9427bb736db91bc085a764d6daf8d16b7717ef81c1b96a872"
+      "upstreamSha256": "b180fc844c93498d5b159496f6b6a8c70c91fcf758119b3a1d3137d67c3c55de",
+      "localSha256": "d99f246625e1f0951fa462f5f6ca0f93a922708570dc4658b65182f8780e8369"
     },
     {
       "path": "assets/skills/tdd/tests.md",
       "upstreamPath": "skills/engineering/tdd/tests.md",
-      "upstreamSha256": "0b401f98bd3684d2fea6440d6946afcf8f5f68ac6a65599dd7a2b90dd9f02eb5",
-      "localSha256": "0b401f98bd3684d2fea6440d6946afcf8f5f68ac6a65599dd7a2b90dd9f02eb5"
+      "upstreamSha256": "859f9e592c188fda4fc7277dd180e4ce9c7a2e13f6efe1f6f29eccc9d28c106a",
+      "localSha256": "859f9e592c188fda4fc7277dd180e4ce9c7a2e13f6efe1f6f29eccc9d28c106a"
     },
     {
       "path": "assets/skills/to-spec/agents/openai.yaml",
       "upstreamPath": "skills/engineering/to-spec/agents/openai.yaml",
-      "upstreamSha256": "55037139831219743dda1f716fe69eab3366e922529f69cc988fea3b1d34c74a",
-      "localSha256": "55037139831219743dda1f716fe69eab3366e922529f69cc988fea3b1d34c74a"
+      "upstreamSha256": "1c5b4d1e3d8e52287ef19cc2742fdbbfae1914ac75d33af3e4c8174f08cc55bb",
+      "localSha256": "1c5b4d1e3d8e52287ef19cc2742fdbbfae1914ac75d33af3e4c8174f08cc55bb"
     },
     {
       "path": "assets/skills/to-spec/SKILL.md",
       "upstreamPath": "skills/engineering/to-spec/SKILL.md",
-      "upstreamSha256": "c73a2250beac0479e384f5466e834bb54ce6e30b7f8705e9999ba840d9d59b36",
-      "localSha256": "c73a2250beac0479e384f5466e834bb54ce6e30b7f8705e9999ba840d9d59b36"
+      "upstreamSha256": "43ad9cf318e5e7d3d1fa360253a37021796dc87a0c2e595ad262661a10f85088",
+      "localSha256": "43ad9cf318e5e7d3d1fa360253a37021796dc87a0c2e595ad262661a10f85088"
     },
     {
       "path": "assets/skills/to-tickets/agents/openai.yaml",
       "upstreamPath": "skills/engineering/to-tickets/agents/openai.yaml",
-      "upstreamSha256": "e396b8caaf6cdd95c94cf707a7ca2fa5c3a04b37ae5d4301b5b360a7ff7a34cb",
-      "localSha256": "e396b8caaf6cdd95c94cf707a7ca2fa5c3a04b37ae5d4301b5b360a7ff7a34cb"
+      "upstreamSha256": "21bc6215fffcd7614e9f772bb1760e87cc5fc7dcc707e7d282bc9414267a6090",
+      "localSha256": "21bc6215fffcd7614e9f772bb1760e87cc5fc7dcc707e7d282bc9414267a6090"
     },
     {
       "path": "assets/skills/to-tickets/SKILL.md",
       "upstreamPath": "skills/engineering/to-tickets/SKILL.md",
-      "upstreamSha256": "b8eb6dca1085e85220b0f5990ed787ebf8a924844d090689f1073b06367e2f7a",
-      "localSha256": "b8eb6dca1085e85220b0f5990ed787ebf8a924844d090689f1073b06367e2f7a"
+      "upstreamSha256": "d952e2e773ace0bf72e06356d37e375f06e7e89c6071668699b3f6dffb3543c1",
+      "localSha256": "d952e2e773ace0bf72e06356d37e375f06e7e89c6071668699b3f6dffb3543c1"
     },
     {
       "path": "assets/skills/triage/AGENT-BRIEF.md",
       "upstreamPath": "skills/engineering/triage/AGENT-BRIEF.md",
-      "upstreamSha256": "9160800ad5483816f5bcd7f5aa62cfb6dbb16e6343d0754b9bb739815145fa15",
-      "localSha256": "9160800ad5483816f5bcd7f5aa62cfb6dbb16e6343d0754b9bb739815145fa15"
+      "upstreamSha256": "7f5f87fed3033df1b06e083c480f3e847b1fbb0647746b8a4c6a50f9f26ef44f",
+      "localSha256": "7f5f87fed3033df1b06e083c480f3e847b1fbb0647746b8a4c6a50f9f26ef44f"
     },
     {
       "path": "assets/skills/triage/agents/openai.yaml",
       "upstreamPath": "skills/engineering/triage/agents/openai.yaml",
-      "upstreamSha256": "d930356b9f23b89361f5b8f4fef87c911b35531b15a9005956c944a1058973ae",
-      "localSha256": "d930356b9f23b89361f5b8f4fef87c911b35531b15a9005956c944a1058973ae"
+      "upstreamSha256": "2e683717720cf456d165d0bb1a68bb600d0b6a8ccb61841c172e50d26f95351c",
+      "localSha256": "2e683717720cf456d165d0bb1a68bb600d0b6a8ccb61841c172e50d26f95351c"
     },
     {
       "path": "assets/skills/triage/OUT-OF-SCOPE.md",
       "upstreamPath": "skills/engineering/triage/OUT-OF-SCOPE.md",
-      "upstreamSha256": "a48a2c63f0520eaa08cd68705030a77428e7ba6647834c7a644ad9cda396e4ae",
-      "localSha256": "a48a2c63f0520eaa08cd68705030a77428e7ba6647834c7a644ad9cda396e4ae"
+      "upstreamSha256": "1fbf9b432130c6380aa65813b55553cfda150309b27c595e183f8e335b8a190d",
+      "localSha256": "1fbf9b432130c6380aa65813b55553cfda150309b27c595e183f8e335b8a190d"
     },
     {
       "path": "assets/skills/triage/SKILL.md",
       "upstreamPath": "skills/engineering/triage/SKILL.md",
-      "upstreamSha256": "797f4371a4cea1b564ecfdc7a603089acf3c023454e47ccb0b3307c62de279f8",
-      "localSha256": "797f4371a4cea1b564ecfdc7a603089acf3c023454e47ccb0b3307c62de279f8"
+      "upstreamSha256": "917b0baf74be583e74f110857ed45df2766617f75c00baf61fd136d7af515edf",
+      "localSha256": "917b0baf74be583e74f110857ed45df2766617f75c00baf61fd136d7af515edf"
     },
     {
       "path": "assets/skills/wayfinder/agents/openai.yaml",
       "upstreamPath": "skills/engineering/wayfinder/agents/openai.yaml",
-      "upstreamSha256": "3e698cdff8e84d0e900d8dec535060e9e6d16d923b313eefd881e958d164e37a",
-      "localSha256": "3e698cdff8e84d0e900d8dec535060e9e6d16d923b313eefd881e958d164e37a"
+      "upstreamSha256": "88bc81a11a6d52ac67aeaa76b8b619e387020d47c5133a4dd4927fd15c4ad073",
+      "localSha256": "88bc81a11a6d52ac67aeaa76b8b619e387020d47c5133a4dd4927fd15c4ad073"
     },
     {
       "path": "assets/skills/wayfinder/SKILL.md",
       "upstreamPath": "skills/engineering/wayfinder/SKILL.md",
-      "upstreamSha256": "da3b9ce26c5128c8bd5b0099f262132320e72341544146196d81987edc62b58a",
-      "localSha256": "da3b9ce26c5128c8bd5b0099f262132320e72341544146196d81987edc62b58a"
+      "upstreamSha256": "b607096a028c2c22e51d332beca34f31ae03c51a52d2e4c6aed3a2e7561ac514",
+      "localSha256": "b607096a028c2c22e51d332beca34f31ae03c51a52d2e4c6aed3a2e7561ac514"
     },
     {
       "path": "assets/skills/wizard/agents/openai.yaml",
       "upstreamPath": "skills/engineering/wizard/agents/openai.yaml",
-      "upstreamSha256": "b9a0f4a716a64ada207aa4b38ce53981729cde053d87a39f2d51ad2dd30d3249",
-      "localSha256": "b9a0f4a716a64ada207aa4b38ce53981729cde053d87a39f2d51ad2dd30d3249"
+      "upstreamSha256": "98f44d682d58e262f160dc59a8befc365e0aa65820dd0261864af26aa8e59d83",
+      "localSha256": "98f44d682d58e262f160dc59a8befc365e0aa65820dd0261864af26aa8e59d83"
     },
     {
       "path": "assets/skills/wizard/SKILL.md",
       "upstreamPath": "skills/engineering/wizard/SKILL.md",
-      "upstreamSha256": "dbefb750eae07d9f8b05ab1084f6acfdda2752df2a6b577c46a505e2bc790164",
-      "localSha256": "dbefb750eae07d9f8b05ab1084f6acfdda2752df2a6b577c46a505e2bc790164"
+      "upstreamSha256": "bdf31d48211ea559878f95a4f344aeabf8d85897488ba564382bab0b000daac1",
+      "localSha256": "bdf31d48211ea559878f95a4f344aeabf8d85897488ba564382bab0b000daac1"
     },
     {
       "path": "assets/skills/wizard/template.sh",
       "upstreamPath": "skills/engineering/wizard/template.sh",
-      "upstreamSha256": "b1f2291a7d01062aee8359cb987f6dd9da7a9627b0055faa1cff540a7e770dd2",
-      "localSha256": "b1f2291a7d01062aee8359cb987f6dd9da7a9627b0055faa1cff540a7e770dd2"
-    },
-    {
-      "path": "assets/skills/chief-of-staff/agents/openai.yaml",
-      "upstreamPath": "skills/in-progress/chief-of-staff/agents/openai.yaml",
-      "upstreamSha256": "93759642f8834b9b28e8204eb4949eab4873cc6b1709f40daa5b14806b514d01",
-      "localSha256": "93759642f8834b9b28e8204eb4949eab4873cc6b1709f40daa5b14806b514d01"
-    },
-    {
-      "path": "assets/skills/chief-of-staff/SKILL.md",
-      "upstreamPath": "skills/in-progress/chief-of-staff/SKILL.md",
-      "upstreamSha256": "138cd7bea0e2e4f3618bb4693f6a5fe9e440325de0360a0fb73da1d84e5a6f1b",
-      "localSha256": "138cd7bea0e2e4f3618bb4693f6a5fe9e440325de0360a0fb73da1d84e5a6f1b"
+      "upstreamSha256": "50acbae873cab02ded55e61be817275b83fad4e7f562b2aea49719fe2920dd64",
+      "localSha256": "50acbae873cab02ded55e61be817275b83fad4e7f562b2aea49719fe2920dd64"
     },
     {
       "path": "assets/skills/claude-handoff/agents/openai.yaml",
       "upstreamPath": "skills/in-progress/claude-handoff/agents/openai.yaml",
-      "upstreamSha256": "c49d051126b7ef690418b431a4317298a5bbb2bcf4cb0661d3a06f115ce12263",
-      "localSha256": "c49d051126b7ef690418b431a4317298a5bbb2bcf4cb0661d3a06f115ce12263"
+      "upstreamSha256": "2308a672978864633286fb9f0792b08657e501426b3f7883fc418d5d2eac5eb0",
+      "localSha256": "2308a672978864633286fb9f0792b08657e501426b3f7883fc418d5d2eac5eb0"
     },
     {
       "path": "assets/skills/claude-handoff/SKILL.md",
       "upstreamPath": "skills/in-progress/claude-handoff/SKILL.md",
-      "upstreamSha256": "24853e92b98dea61e5e6cdfeb929e47f98d61d9ccb21e8bb952f917d29980970",
-      "localSha256": "24853e92b98dea61e5e6cdfeb929e47f98d61d9ccb21e8bb952f917d29980970"
+      "upstreamSha256": "79357a18425d66d4c24048bedf83dceb79d3bba356f38014950f764a7fab4026",
+      "localSha256": "79357a18425d66d4c24048bedf83dceb79d3bba356f38014950f764a7fab4026"
+    },
+    {
+      "path": "assets/skills/ea/agents/openai.yaml",
+      "upstreamPath": "skills/in-progress/ea/agents/openai.yaml",
+      "upstreamSha256": "47f4cfe0a27c6f0429462e2062111e1fec95a220e658b1a559bec70afeaf1ad1",
+      "localSha256": "47f4cfe0a27c6f0429462e2062111e1fec95a220e658b1a559bec70afeaf1ad1"
+    },
+    {
+      "path": "assets/skills/ea/SKILL.md",
+      "upstreamPath": "skills/in-progress/ea/SKILL.md",
+      "upstreamSha256": "ea85dd879e71c3f782b882d9819902e5c5480fa35c0b9dc36fe69953c6c6da33",
+      "localSha256": "ea85dd879e71c3f782b882d9819902e5c5480fa35c0b9dc36fe69953c6c6da33"
     },
     {
       "path": "assets/skills/loop-me/agents/openai.yaml",
       "upstreamPath": "skills/in-progress/loop-me/agents/openai.yaml",
-      "upstreamSha256": "ec257a7995d8eba46b6a95471f5fb569798aa975a1b1c438542b1a9c82bc33d3",
-      "localSha256": "ec257a7995d8eba46b6a95471f5fb569798aa975a1b1c438542b1a9c82bc33d3"
+      "upstreamSha256": "b66fa10079957051be6a812f45e55b67ac394b71d5ba88349962b4c9205802c3",
+      "localSha256": "b66fa10079957051be6a812f45e55b67ac394b71d5ba88349962b4c9205802c3"
     },
     {
       "path": "assets/skills/loop-me/SKILL.md",
       "upstreamPath": "skills/in-progress/loop-me/SKILL.md",
-      "upstreamSha256": "38ac316635d244abfdc1526edec49596f9284b36595f5a212fc5983894b6094a",
-      "localSha256": "38ac316635d244abfdc1526edec49596f9284b36595f5a212fc5983894b6094a"
+      "upstreamSha256": "e44d1cc3e760fb86ac42964c2a5f1fcac511715db50fb375f3f7be814de1eaa7",
+      "localSha256": "e44d1cc3e760fb86ac42964c2a5f1fcac511715db50fb375f3f7be814de1eaa7"
+    },
+    {
+      "path": "assets/skills/perfect-docs/agents/openai.yaml",
+      "upstreamPath": "skills/in-progress/perfect-docs/agents/openai.yaml",
+      "upstreamSha256": "74ca8cbf9638d07d8b88be028fb5e9435695402f24f6322d58a6fb3e7cb46221",
+      "localSha256": "74ca8cbf9638d07d8b88be028fb5e9435695402f24f6322d58a6fb3e7cb46221"
+    },
+    {
+      "path": "assets/skills/perfect-docs/examples.md",
+      "upstreamPath": "skills/in-progress/perfect-docs/examples.md",
+      "upstreamSha256": "97da1794bd3fec31850570c818d5500849f2597ca2ca1aa61d811176b09d2e68",
+      "localSha256": "97da1794bd3fec31850570c818d5500849f2597ca2ca1aa61d811176b09d2e68"
+    },
+    {
+      "path": "assets/skills/perfect-docs/guides.md",
+      "upstreamPath": "skills/in-progress/perfect-docs/guides.md",
+      "upstreamSha256": "e54d633cd0ff3121b221390e6000cd77f1d80eb315756a9c090cb55189ccc58c",
+      "localSha256": "e54d633cd0ff3121b221390e6000cd77f1d80eb315756a9c090cb55189ccc58c"
+    },
+    {
+      "path": "assets/skills/perfect-docs/learn.md",
+      "upstreamPath": "skills/in-progress/perfect-docs/learn.md",
+      "upstreamSha256": "608a30158ee2fc69342f02939f277eec9cce53f6e4faf9e1dc72e06be76050c7",
+      "localSha256": "608a30158ee2fc69342f02939f277eec9cce53f6e4faf9e1dc72e06be76050c7"
+    },
+    {
+      "path": "assets/skills/perfect-docs/links.md",
+      "upstreamPath": "skills/in-progress/perfect-docs/links.md",
+      "upstreamSha256": "8832881e1bb4819351c9da37ba530c68a9b9f83649b5982cc1ac664a0bd6ea5f",
+      "localSha256": "8832881e1bb4819351c9da37ba530c68a9b9f83649b5982cc1ac664a0bd6ea5f"
+    },
+    {
+      "path": "assets/skills/perfect-docs/reference.md",
+      "upstreamPath": "skills/in-progress/perfect-docs/reference.md",
+      "upstreamSha256": "4b9521bc1ba3d82b004b6949eb1d95ce889c3044a50a8e8b74f93db2efae20ee",
+      "localSha256": "4b9521bc1ba3d82b004b6949eb1d95ce889c3044a50a8e8b74f93db2efae20ee"
+    },
+    {
+      "path": "assets/skills/perfect-docs/SKILL.md",
+      "upstreamPath": "skills/in-progress/perfect-docs/SKILL.md",
+      "upstreamSha256": "77d954d095ec75db277ed4e5e90e619ec5951c4be85ab2acb063dc0406a8f2e2",
+      "localSha256": "77d954d095ec75db277ed4e5e90e619ec5951c4be85ab2acb063dc0406a8f2e2"
+    },
+    {
+      "path": "assets/skills/perfect-docs/style.md",
+      "upstreamPath": "skills/in-progress/perfect-docs/style.md",
+      "upstreamSha256": "097f7f6b31f9593465f97ee313f9e602846a2e76f35db790b981c4d117fae472",
+      "localSha256": "097f7f6b31f9593465f97ee313f9e602846a2e76f35db790b981c4d117fae472"
     },
     {
       "path": "assets/skills/setup-ts-deep-modules/agents/openai.yaml",
       "upstreamPath": "skills/in-progress/setup-ts-deep-modules/agents/openai.yaml",
-      "upstreamSha256": "bf3d58c59b0e68ef3b0287ac3ab3d165b066dfd31e146ecf278e56e4df664610",
-      "localSha256": "bf3d58c59b0e68ef3b0287ac3ab3d165b066dfd31e146ecf278e56e4df664610"
+      "upstreamSha256": "159f680217d50747702620c05fd65734a152185b3219a8ca5ee4630878a354fa",
+      "localSha256": "159f680217d50747702620c05fd65734a152185b3219a8ca5ee4630878a354fa"
     },
     {
       "path": "assets/skills/setup-ts-deep-modules/dependency-cruiser.config.cjs",
       "upstreamPath": "skills/in-progress/setup-ts-deep-modules/dependency-cruiser.config.cjs",
-      "upstreamSha256": "d80c982bc496ff6fb65c91bfa5b3ffccd64396cd488f556779ce3f1bd770f376",
-      "localSha256": "d80c982bc496ff6fb65c91bfa5b3ffccd64396cd488f556779ce3f1bd770f376"
+      "upstreamSha256": "25bed905b9261590226d572fd9630877f23c9a63d53be9c61ec74cf6103e9858",
+      "localSha256": "25bed905b9261590226d572fd9630877f23c9a63d53be9c61ec74cf6103e9858"
     },
     {
       "path": "assets/skills/setup-ts-deep-modules/SKILL.md",
       "upstreamPath": "skills/in-progress/setup-ts-deep-modules/SKILL.md",
-      "upstreamSha256": "3709fc7d62ea75cd7da1d6f21e33d58d758766fb8f5247a859687d7ed63c213e",
-      "localSha256": "3709fc7d62ea75cd7da1d6f21e33d58d758766fb8f5247a859687d7ed63c213e"
+      "upstreamSha256": "c7356ee122a8a60d9f95d08d4a73b1156387699f91147a16e21c45e55af65a29",
+      "localSha256": "c7356ee122a8a60d9f95d08d4a73b1156387699f91147a16e21c45e55af65a29"
     },
     {
       "path": "assets/skills/software-factory/EXAMPLE-TASKS.md",
       "upstreamPath": "skills/in-progress/software-factory/EXAMPLE-TASKS.md",
-      "upstreamSha256": "38f3c91f262281a1f0b57a86dae0e72547b60f3434bd07aed4e0eb1969333405",
-      "localSha256": "38f3c91f262281a1f0b57a86dae0e72547b60f3434bd07aed4e0eb1969333405"
+      "upstreamSha256": "31c73748cd47b040fb11737f47634bba63b32cc6680000a9b22b6bc898155e49",
+      "localSha256": "31c73748cd47b040fb11737f47634bba63b32cc6680000a9b22b6bc898155e49"
     },
     {
       "path": "assets/skills/software-factory/GIT-HOSTS.md",
       "upstreamPath": "skills/in-progress/software-factory/GIT-HOSTS.md",
-      "upstreamSha256": "e80e076bd7add483af411566e8f22da9e5b5d323ee4b4d0cabd3f39a7ac99436",
-      "localSha256": "e80e076bd7add483af411566e8f22da9e5b5d323ee4b4d0cabd3f39a7ac99436"
+      "upstreamSha256": "f6b453cd0b1601c329dcfbffcb4added077683a4b777c819530ff0a940b1147f",
+      "localSha256": "f6b453cd0b1601c329dcfbffcb4added077683a4b777c819530ff0a940b1147f"
     },
     {
       "path": "assets/skills/software-factory/OBSERVABILITY-PLATFORMS.md",
       "upstreamPath": "skills/in-progress/software-factory/OBSERVABILITY-PLATFORMS.md",
-      "upstreamSha256": "766a6363516ea30a001580c82c8ea31cf8955c730fe3ae61c21db7931ae34691",
-      "localSha256": "766a6363516ea30a001580c82c8ea31cf8955c730fe3ae61c21db7931ae34691"
+      "upstreamSha256": "c3bd68e1bd105ccdda407a7aa909807131a20117bbf510d1ad0cfefffa25cb4c",
+      "localSha256": "c3bd68e1bd105ccdda407a7aa909807131a20117bbf510d1ad0cfefffa25cb4c"
     },
     {
       "path": "assets/skills/software-factory/RUNNERS.md",
       "upstreamPath": "skills/in-progress/software-factory/RUNNERS.md",
-      "upstreamSha256": "6b4bc8e46e2485921a6eb893eaca2319b18ebcd8f676aedb98e4e6f4c999cd93",
-      "localSha256": "6b4bc8e46e2485921a6eb893eaca2319b18ebcd8f676aedb98e4e6f4c999cd93"
+      "upstreamSha256": "85aacfb9acac67948c1659562d60b52c2a13936faddd24de26c9094b35ff70e7",
+      "localSha256": "85aacfb9acac67948c1659562d60b52c2a13936faddd24de26c9094b35ff70e7"
     },
     {
       "path": "assets/skills/software-factory/SKILL.md",
       "upstreamPath": "skills/in-progress/software-factory/SKILL.md",
-      "upstreamSha256": "7b43b4461ef7bb2617aa7cbc7426e7b4d527a8ac5e8e8784e72a1941285a8019",
-      "localSha256": "4b2b7022af7b75489ebb1cdc442105dc58be10698e7ce9c0ef5e5343d9f80799"
+      "upstreamSha256": "567326e926d5bab0548aad11effaa6aef3d4dfa1ed385af22413628f49a48285",
+      "localSha256": "567326e926d5bab0548aad11effaa6aef3d4dfa1ed385af22413628f49a48285"
     },
     {
       "path": "assets/skills/software-factory/TICKET-TRACKERS.md",
       "upstreamPath": "skills/in-progress/software-factory/TICKET-TRACKERS.md",
-      "upstreamSha256": "158abf3c0cbb9e7e401c3137b45799b4c4b9c27cb1ee8eea58d3427590f97a85",
-      "localSha256": "158abf3c0cbb9e7e401c3137b45799b4c4b9c27cb1ee8eea58d3427590f97a85"
+      "upstreamSha256": "4b68a198d6c1a6d47f9ad7eb1f02cc3e60778a2b1610f8b2ac23f72230d575b2",
+      "localSha256": "4b68a198d6c1a6d47f9ad7eb1f02cc3e60778a2b1610f8b2ac23f72230d575b2"
     },
     {
       "path": "assets/skills/writing-beats/agents/openai.yaml",
       "upstreamPath": "skills/in-progress/writing-beats/agents/openai.yaml",
-      "upstreamSha256": "30ad45c6d16b7e3e58d656c8d2619c68916d14b96e218de3c042cac89ef85a84",
-      "localSha256": "30ad45c6d16b7e3e58d656c8d2619c68916d14b96e218de3c042cac89ef85a84"
+      "upstreamSha256": "ddaef01da61d8e3c5f482c4403033c20cf5823f08a1dbf1d4c871670831d01e2",
+      "localSha256": "ddaef01da61d8e3c5f482c4403033c20cf5823f08a1dbf1d4c871670831d01e2"
     },
     {
       "path": "assets/skills/writing-beats/SKILL.md",
       "upstreamPath": "skills/in-progress/writing-beats/SKILL.md",
-      "upstreamSha256": "b23f7851987dab7828c83d42df98090ccebff586b64908ce6a5e772440214621",
-      "localSha256": "b23f7851987dab7828c83d42df98090ccebff586b64908ce6a5e772440214621"
+      "upstreamSha256": "a96abafa2372eede8267d770138b322d6125da8adaa7ccf0a5e08e4ee13ee71e",
+      "localSha256": "a96abafa2372eede8267d770138b322d6125da8adaa7ccf0a5e08e4ee13ee71e"
     },
     {
       "path": "assets/skills/writing-fragments/agents/openai.yaml",
       "upstreamPath": "skills/in-progress/writing-fragments/agents/openai.yaml",
-      "upstreamSha256": "d082f54a16e95d0eb5c3bcf3e2ff7b78b8c5b2e142c5d1b8897d7f3282adbedb",
-      "localSha256": "d082f54a16e95d0eb5c3bcf3e2ff7b78b8c5b2e142c5d1b8897d7f3282adbedb"
+      "upstreamSha256": "81167f25ee8ea1bb4b4958f12b6702ea972ad31b05e03ec91e39fa4bae0c2641",
+      "localSha256": "81167f25ee8ea1bb4b4958f12b6702ea972ad31b05e03ec91e39fa4bae0c2641"
     },
     {
       "path": "assets/skills/writing-fragments/SKILL.md",
       "upstreamPath": "skills/in-progress/writing-fragments/SKILL.md",
-      "upstreamSha256": "3be6ffe9386ddd6de8b320c331295953995792fd65d0972aa2a28524ead73e90",
-      "localSha256": "3be6ffe9386ddd6de8b320c331295953995792fd65d0972aa2a28524ead73e90"
+      "upstreamSha256": "298b0edd23df229183630de592ed8aa4289233560f2040691f6eb77caeaad4ea",
+      "localSha256": "298b0edd23df229183630de592ed8aa4289233560f2040691f6eb77caeaad4ea"
     },
     {
       "path": "assets/skills/writing-shape/agents/openai.yaml",
       "upstreamPath": "skills/in-progress/writing-shape/agents/openai.yaml",
-      "upstreamSha256": "7f82f71f0849ada3acb686dfe9977a7b5b1af3c1fc049ac5275b8fdf3a18c299",
-      "localSha256": "7f82f71f0849ada3acb686dfe9977a7b5b1af3c1fc049ac5275b8fdf3a18c299"
+      "upstreamSha256": "56de45430e23104ff178415f5ecf7821d51a9cfabd8814b1607ebf39da2ef5cd",
+      "localSha256": "56de45430e23104ff178415f5ecf7821d51a9cfabd8814b1607ebf39da2ef5cd"
     },
     {
       "path": "assets/skills/writing-shape/SKILL.md",
       "upstreamPath": "skills/in-progress/writing-shape/SKILL.md",
-      "upstreamSha256": "c13cbc364fbceefce654d9a4b0331113ff47efe90ce2523c2de23ecef63fefbd",
-      "localSha256": "c13cbc364fbceefce654d9a4b0331113ff47efe90ce2523c2de23ecef63fefbd"
+      "upstreamSha256": "f5e6c57bdd85178ace4a260c92f46da6b64ddee18215b461d875739c68976f72",
+      "localSha256": "f5e6c57bdd85178ace4a260c92f46da6b64ddee18215b461d875739c68976f72"
     },
     {
       "path": "assets/skills/git-guardrails-claude-code/agents/openai.yaml",
       "upstreamPath": "skills/misc/git-guardrails-claude-code/agents/openai.yaml",
-      "upstreamSha256": "9151961c68ab52e07e2463df15e8ff7c9331c3b7afbf716c3461623f87c57c14",
-      "localSha256": "9151961c68ab52e07e2463df15e8ff7c9331c3b7afbf716c3461623f87c57c14"
+      "upstreamSha256": "d53cd783fc0ac208dec9a4c267989284384785aab6422dccdaed42f9e40243ec",
+      "localSha256": "d53cd783fc0ac208dec9a4c267989284384785aab6422dccdaed42f9e40243ec"
     },
     {
       "path": "assets/skills/git-guardrails-claude-code/scripts/block-dangerous-git.sh",
       "upstreamPath": "skills/misc/git-guardrails-claude-code/scripts/block-dangerous-git.sh",
-      "upstreamSha256": "bb5dc3a96ae81924ff3b88b959979b4eb68b7810f6fa9bd395fb8f781e0d8c12",
-      "localSha256": "bb5dc3a96ae81924ff3b88b959979b4eb68b7810f6fa9bd395fb8f781e0d8c12"
+      "upstreamSha256": "234922b83c0a1737ee7300806c21ac0f389b07aaeb65c2d71ccedafbc5e1ea4b",
+      "localSha256": "234922b83c0a1737ee7300806c21ac0f389b07aaeb65c2d71ccedafbc5e1ea4b"
     },
     {
       "path": "assets/skills/git-guardrails-claude-code/SKILL.md",
       "upstreamPath": "skills/misc/git-guardrails-claude-code/SKILL.md",
-      "upstreamSha256": "12d335b84bcf984b213b527014262233f27ffa1eb807db466832ff711b96f41f",
-      "localSha256": "12d335b84bcf984b213b527014262233f27ffa1eb807db466832ff711b96f41f"
+      "upstreamSha256": "69b291d655626a01602b998a1836fcb93c058ede68dfafddfd71e87f17074764",
+      "localSha256": "69b291d655626a01602b998a1836fcb93c058ede68dfafddfd71e87f17074764"
     },
     {
       "path": "assets/skills/migrate-to-shoehorn/agents/openai.yaml",
       "upstreamPath": "skills/misc/migrate-to-shoehorn/agents/openai.yaml",
-      "upstreamSha256": "43d8fbb6347d771e82eb866bae6987acede6dc1d16d46b9c69e2b06930771180",
-      "localSha256": "43d8fbb6347d771e82eb866bae6987acede6dc1d16d46b9c69e2b06930771180"
+      "upstreamSha256": "395c2db852e66a199f1cd07f7ed92d66cb6f0787460c5475926f1a5e778b699d",
+      "localSha256": "395c2db852e66a199f1cd07f7ed92d66cb6f0787460c5475926f1a5e778b699d"
     },
     {
       "path": "assets/skills/migrate-to-shoehorn/SKILL.md",
       "upstreamPath": "skills/misc/migrate-to-shoehorn/SKILL.md",
-      "upstreamSha256": "200c11163ecd56d908ec431154e4b452cd6afeb3de91e5b54434f543f0822201",
-      "localSha256": "200c11163ecd56d908ec431154e4b452cd6afeb3de91e5b54434f543f0822201"
+      "upstreamSha256": "de4da4c11d924fac79c924b2ee3d2db4a5cb98386eb490a599119463d036ae72",
+      "localSha256": "de4da4c11d924fac79c924b2ee3d2db4a5cb98386eb490a599119463d036ae72"
     },
     {
       "path": "assets/skills/scaffold-exercises/agents/openai.yaml",
       "upstreamPath": "skills/misc/scaffold-exercises/agents/openai.yaml",
-      "upstreamSha256": "f3ab550f1077150f0fe728fe3ff187e8672f4df7eedc7f233cdd1a61f347f1db",
-      "localSha256": "f3ab550f1077150f0fe728fe3ff187e8672f4df7eedc7f233cdd1a61f347f1db"
+      "upstreamSha256": "525b33913340bea7947ad2de17f2a7c5fb94be543345fe80ae753b9a44ba601d",
+      "localSha256": "525b33913340bea7947ad2de17f2a7c5fb94be543345fe80ae753b9a44ba601d"
     },
     {
       "path": "assets/skills/scaffold-exercises/SKILL.md",
       "upstreamPath": "skills/misc/scaffold-exercises/SKILL.md",
-      "upstreamSha256": "de28db7a0954db55c11ba1e3cc0fd4c037bf0f5cb8313cb292e319bcce47f424",
-      "localSha256": "de28db7a0954db55c11ba1e3cc0fd4c037bf0f5cb8313cb292e319bcce47f424"
-    },
-    {
-      "path": "assets/skills/setup-pre-commit/agents/openai.yaml",
-      "upstreamPath": "skills/misc/setup-pre-commit/agents/openai.yaml",
-      "upstreamSha256": "946bfa9a3cab905f4241d8dcc127a11fdcf2994027b87e198f26f7e65d88f727",
-      "localSha256": "946bfa9a3cab905f4241d8dcc127a11fdcf2994027b87e198f26f7e65d88f727"
-    },
-    {
-      "path": "assets/skills/setup-pre-commit/SKILL.md",
-      "upstreamPath": "skills/misc/setup-pre-commit/SKILL.md",
-      "upstreamSha256": "e069e6a23069ebdba946d4dea11e5d663c10640c6b14b55c4585c81b1a256ac9",
-      "localSha256": "e069e6a23069ebdba946d4dea11e5d663c10640c6b14b55c4585c81b1a256ac9"
+      "upstreamSha256": "75f5c9d771606fb9762f16522efc954df11c324f87148d8ff069bce166257de9",
+      "localSha256": "75f5c9d771606fb9762f16522efc954df11c324f87148d8ff069bce166257de9"
     },
     {
       "path": "assets/skills/grill-me/agents/openai.yaml",
       "upstreamPath": "skills/productivity/grill-me/agents/openai.yaml",
-      "upstreamSha256": "c03a1eee1161bb70ca360b3d17705638b93bc8eec41319732725dc05a53196a5",
-      "localSha256": "c03a1eee1161bb70ca360b3d17705638b93bc8eec41319732725dc05a53196a5"
+      "upstreamSha256": "c061e39c3e0f9d865fb1b97556d485704af2a8a58f4b8221a8917a5c2074a32b",
+      "localSha256": "c061e39c3e0f9d865fb1b97556d485704af2a8a58f4b8221a8917a5c2074a32b"
     },
     {
       "path": "assets/skills/grill-me/SKILL.md",
       "upstreamPath": "skills/productivity/grill-me/SKILL.md",
-      "upstreamSha256": "19e660207b447acf6ee0d600471c02e549c7aca8fb3ab38fdc2c7056aa442fc8",
-      "localSha256": "19e660207b447acf6ee0d600471c02e549c7aca8fb3ab38fdc2c7056aa442fc8"
+      "upstreamSha256": "caaf8b8de1684f96e26b28f3c29189db5c89cce4b73e1c93d86164f66ef88637",
+      "localSha256": "caaf8b8de1684f96e26b28f3c29189db5c89cce4b73e1c93d86164f66ef88637"
     },
     {
       "path": "assets/skills/grilling/agents/openai.yaml",
       "upstreamPath": "skills/productivity/grilling/agents/openai.yaml",
-      "upstreamSha256": "ad75163922ff8263acdd25ebc37420e8fcf1fccb93483fd5742e9bd26f5c45f6",
-      "localSha256": "ad75163922ff8263acdd25ebc37420e8fcf1fccb93483fd5742e9bd26f5c45f6"
+      "upstreamSha256": "1411d7df7d99b7e621a1ff8283c8133cc2464be63d064e52d8ce169c6800ee9b",
+      "localSha256": "1411d7df7d99b7e621a1ff8283c8133cc2464be63d064e52d8ce169c6800ee9b"
     },
     {
       "path": "assets/skills/grilling/SKILL.md",
       "upstreamPath": "skills/productivity/grilling/SKILL.md",
-      "upstreamSha256": "ec91c3f684a0a6323eaf30faa26d3aac5b95f28811eca6d4f108138934063c5c",
-      "localSha256": "ec91c3f684a0a6323eaf30faa26d3aac5b95f28811eca6d4f108138934063c5c"
+      "upstreamSha256": "f0596f6b01bf15857a2f237f1243cb70e38663d6bf44f13955c83fb0263ca5bb",
+      "localSha256": "f0596f6b01bf15857a2f237f1243cb70e38663d6bf44f13955c83fb0263ca5bb"
     },
     {
       "path": "assets/skills/handoff/agents/openai.yaml",
       "upstreamPath": "skills/productivity/handoff/agents/openai.yaml",
-      "upstreamSha256": "deb645c801764579994bd23d1954aa991ef1d0d55bf30043d47ada631fcff5f4",
-      "localSha256": "deb645c801764579994bd23d1954aa991ef1d0d55bf30043d47ada631fcff5f4"
+      "upstreamSha256": "5c479fd562c691851690e8b18c8501045bef0943c10743d636b2fae26add1d28",
+      "localSha256": "5c479fd562c691851690e8b18c8501045bef0943c10743d636b2fae26add1d28"
     },
     {
       "path": "assets/skills/handoff/SKILL.md",
       "upstreamPath": "skills/productivity/handoff/SKILL.md",
-      "upstreamSha256": "739d8fbe3e6ed688581eb62b35f04834822eae47e57bc35a79c8d8dc9ac703d3",
-      "localSha256": "739d8fbe3e6ed688581eb62b35f04834822eae47e57bc35a79c8d8dc9ac703d3"
+      "upstreamSha256": "b6976f8159ee2d55c4810f955bbf6e16183c80ffcaff6f9627c0d7b6fa96fb05",
+      "localSha256": "b6976f8159ee2d55c4810f955bbf6e16183c80ffcaff6f9627c0d7b6fa96fb05"
     },
     {
       "path": "assets/skills/teach/agents/openai.yaml",
       "upstreamPath": "skills/productivity/teach/agents/openai.yaml",
-      "upstreamSha256": "80e96a4d492ad8538e609672361e8543b69e7b22ce83be0efc2e5532472ede69",
-      "localSha256": "80e96a4d492ad8538e609672361e8543b69e7b22ce83be0efc2e5532472ede69"
-    },
-    {
-      "path": "assets/skills/teach/GLOSSARY-FORMAT.md",
-      "upstreamPath": "skills/productivity/teach/GLOSSARY-FORMAT.md",
-      "upstreamSha256": "22f851b265a3bec5a333937cc7ff1250136c9b6512787ae2eb51a2a14e35c341",
-      "localSha256": "22f851b265a3bec5a333937cc7ff1250136c9b6512787ae2eb51a2a14e35c341"
+      "upstreamSha256": "5856f3ae8aec742f1499c640aecdd5f1d6af5fa210a7c6ec794de8263a6f733f",
+      "localSha256": "5856f3ae8aec742f1499c640aecdd5f1d6af5fa210a7c6ec794de8263a6f733f"
     },
     {
       "path": "assets/skills/teach/LEARNING-RECORD-FORMAT.md",
       "upstreamPath": "skills/productivity/teach/LEARNING-RECORD-FORMAT.md",
-      "upstreamSha256": "d49c754ea416a075534d0ba1428a0beba1327ae527c2d1af0333908d08e25d05",
-      "localSha256": "d49c754ea416a075534d0ba1428a0beba1327ae527c2d1af0333908d08e25d05"
+      "upstreamSha256": "30873a44cb8cb5475617b166b0c9dbdc0bdb146289c6f273d9b3338ed5bacddf",
+      "localSha256": "30873a44cb8cb5475617b166b0c9dbdc0bdb146289c6f273d9b3338ed5bacddf"
     },
     {
       "path": "assets/skills/teach/MISSION-FORMAT.md",
       "upstreamPath": "skills/productivity/teach/MISSION-FORMAT.md",
-      "upstreamSha256": "44ea82d5f57a626086bde99c70cd229cdef67998e8502c1cbcd50504f57f989a",
-      "localSha256": "44ea82d5f57a626086bde99c70cd229cdef67998e8502c1cbcd50504f57f989a"
+      "upstreamSha256": "8cacbb3c0644d3ae0ea4965564797099401a6930a23f7cf462918576587f2418",
+      "localSha256": "8cacbb3c0644d3ae0ea4965564797099401a6930a23f7cf462918576587f2418"
     },
     {
       "path": "assets/skills/teach/RESOURCES-FORMAT.md",
       "upstreamPath": "skills/productivity/teach/RESOURCES-FORMAT.md",
-      "upstreamSha256": "377e70f83d41fdc2623037410600194655a2f7df41000925c24cc437da074ab5",
-      "localSha256": "377e70f83d41fdc2623037410600194655a2f7df41000925c24cc437da074ab5"
+      "upstreamSha256": "e9cacf34026e11a8d1c8f9de88abe5bcbf654f4ebdb25cae8c0de0d5f48f44ec",
+      "localSha256": "e9cacf34026e11a8d1c8f9de88abe5bcbf654f4ebdb25cae8c0de0d5f48f44ec"
     },
     {
       "path": "assets/skills/teach/SKILL.md",
       "upstreamPath": "skills/productivity/teach/SKILL.md",
-      "upstreamSha256": "d9480a846c88bb1151947eb484bab1a8c9a84af4d9ddf1ea0f6fb7fe639cf9b3",
-      "localSha256": "d9480a846c88bb1151947eb484bab1a8c9a84af4d9ddf1ea0f6fb7fe639cf9b3"
+      "upstreamSha256": "daddaa2b6bfad40135e2b422be1b9a6e8b240552d39177264c56ead9b3284add",
+      "localSha256": "daddaa2b6bfad40135e2b422be1b9a6e8b240552d39177264c56ead9b3284add"
     },
     {
       "path": "assets/skills/to-questionnaire/agents/openai.yaml",
       "upstreamPath": "skills/productivity/to-questionnaire/agents/openai.yaml",
-      "upstreamSha256": "0b5ed84d805809777a15371c946a70f98321e3c6400fce5fcd74df71d40e860b",
-      "localSha256": "0b5ed84d805809777a15371c946a70f98321e3c6400fce5fcd74df71d40e860b"
+      "upstreamSha256": "9e8a06c38c8842eea8d4922cb9d1ead8e3ace647bab259b943c994a1b4742bc2",
+      "localSha256": "9e8a06c38c8842eea8d4922cb9d1ead8e3ace647bab259b943c994a1b4742bc2"
     },
     {
       "path": "assets/skills/to-questionnaire/SKILL.md",
       "upstreamPath": "skills/productivity/to-questionnaire/SKILL.md",
-      "upstreamSha256": "77825120815c21400f82e2794faf342d1d1a4ab1493be3fe061857885d26b768",
-      "localSha256": "77825120815c21400f82e2794faf342d1d1a4ab1493be3fe061857885d26b768"
+      "upstreamSha256": "b5eb929842ee0e93d867c5e906d183d350f2f2d149eaeaa86967d94d8eda1d3b",
+      "localSha256": "b5eb929842ee0e93d867c5e906d183d350f2f2d149eaeaa86967d94d8eda1d3b"
     },
     {
       "path": "assets/skills/wait-what/agents/openai.yaml",
       "upstreamPath": "skills/productivity/wait-what/agents/openai.yaml",
-      "upstreamSha256": "e0d9beddf0093b3cf05de2722699affab5d240e5950469e208d59c1f0ed91bef",
-      "localSha256": "e0d9beddf0093b3cf05de2722699affab5d240e5950469e208d59c1f0ed91bef"
+      "upstreamSha256": "b41faadf741d51e4ea184148b2d1854d93f947aaf754c7844f70a00f04194999",
+      "localSha256": "b41faadf741d51e4ea184148b2d1854d93f947aaf754c7844f70a00f04194999"
     },
     {
       "path": "assets/skills/wait-what/SKILL.md",
       "upstreamPath": "skills/productivity/wait-what/SKILL.md",
-      "upstreamSha256": "95393f96e730b20dabc6b425515cb6292d34bd9a91859a03c2c821e24d321112",
-      "localSha256": "95393f96e730b20dabc6b425515cb6292d34bd9a91859a03c2c821e24d321112"
+      "upstreamSha256": "d961bb37defd975c539427edb8f450cdbccdcdd552e213c1ece46676a7970905",
+      "localSha256": "d961bb37defd975c539427edb8f450cdbccdcdd552e213c1ece46676a7970905"
     },
     {
       "path": "assets/skills/writing-for-agents/agents/openai.yaml",
       "upstreamPath": "skills/productivity/writing-for-agents/agents/openai.yaml",
-      "upstreamSha256": "486c388ed1babac6ea25001147b41d3ff6c8892b0128ae1b0bef8feea6363428",
-      "localSha256": "486c388ed1babac6ea25001147b41d3ff6c8892b0128ae1b0bef8feea6363428"
+      "upstreamSha256": "eacb24b2a618cfb81dacb0416f4fdd75ddf3a8060f8ddb99aae1b1e301907e4b",
+      "localSha256": "eacb24b2a618cfb81dacb0416f4fdd75ddf3a8060f8ddb99aae1b1e301907e4b"
     },
     {
       "path": "assets/skills/writing-for-agents/SKILL-MECHANICS.md",
       "upstreamPath": "skills/productivity/writing-for-agents/SKILL-MECHANICS.md",
-      "upstreamSha256": "86f112c08d785cc224c13dcda75c0724b74bd62622cc61d4b7ab3dbbaf37f6fc",
-      "localSha256": "86f112c08d785cc224c13dcda75c0724b74bd62622cc61d4b7ab3dbbaf37f6fc"
+      "upstreamSha256": "c768e6307c7c10728c401c213f2c4ba71c542127eeb7ad2956aabd15a0fa0059",
+      "localSha256": "c768e6307c7c10728c401c213f2c4ba71c542127eeb7ad2956aabd15a0fa0059"
     },
     {
       "path": "assets/skills/writing-for-agents/SKILL.md",
       "upstreamPath": "skills/productivity/writing-for-agents/SKILL.md",
-      "upstreamSha256": "1c0c4ebf2d221917591144f0ced4fe46dae13301cb3d6d93fc88ecf0dda6aed2",
-      "localSha256": "1c0c4ebf2d221917591144f0ced4fe46dae13301cb3d6d93fc88ecf0dda6aed2"
+      "upstreamSha256": "551adca942227b44192edba88acd4e8db911f0121ce58ad16944ccf6a896a74a",
+      "localSha256": "551adca942227b44192edba88acd4e8db911f0121ce58ad16944ccf6a896a74a"
     }
   ],
   "localChanges": "Existing DSH adaptations preserved; conflicting files retained locally. Compare SHA-256 values against the upstream snapshot; extra local resources are maintained separately."
