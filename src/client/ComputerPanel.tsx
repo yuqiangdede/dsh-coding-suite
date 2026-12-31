@@ -1,5 +1,5 @@
 import { nocaRepairPrompt } from './noca-repair-prompt.ts'
-import { createElement, useEffect, useRef, useState } from 'react'
+import { Component, createElement, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DesktopTasks } from '../computer-use/tasks.ts'
 
 function NocaRepairHelp({ english }: { english:boolean }) {
@@ -78,6 +78,17 @@ export function ComputerProgress({session,english}:{session:string,english:boole
     return ()=>{abort.abort();clearTimeout(timer)}
   },[session,english])
   return caption ? <span data-suite-progress role="status">{caption}</span> : null
+}
+
+export function ComputerBoundary({ children, english }: { children: ReactNode, english: boolean }) {
+  const Boundary = useMemo(() => class extends Component<{children: ReactNode, fallback: ReactNode}> {
+    state = { failed: false }
+    static getDerivedStateFromError() { return { failed: true } }
+    render() { return this.state.failed ? this.props.fallback : this.props.children }
+  }, [])
+  return <Boundary fallback={<div role="alert">{english
+    ? 'Computer control failed to display. Close and reopen the panel to retry. Task status is unknown.'
+    : '电脑操控面板显示异常，请收起后重新打开。当前任务状态未知。'}</div>}>{children}</Boundary>
 }
 
 type PanelProps = { session:string, english:boolean, workflow?:string, draft:(text:string)=>void }

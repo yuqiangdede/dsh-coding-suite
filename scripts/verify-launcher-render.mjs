@@ -7,6 +7,8 @@ const reactJsx = { jsx, jsxs: jsx, Fragment: Symbol.for('react.fragment') }
 let cursor = 0
 const state = []
 const react = {
+  Component: class { constructor(props) { this.props = props } },
+  createElement: (type, props, ...children) => jsx(type, { ...props, children }),
   useState: initial => {
     const index = cursor++
     if (!(index in state)) state[index] = typeof initial === 'function' ? initial() : initial
@@ -101,7 +103,33 @@ assert.equal(desktop.props['aria-expanded'], false)
 desktop.props.onClick()
 nodes.length = 0
 visit(render())
-assert.ok(nodes.some(x => x.type?.name === 'ComputerPanel' && x.props.session))
+const panel = nodes.find(x => x.type?.name === 'ComputerPanel' && x.props.session)
+assert.ok(panel)
+const boundary = nodes.find(x => x.type?.name === 'ComputerBoundary')
+const wrapper = boundary.type(boundary.props)
+const instance = new wrapper.type(wrapper.props)
+assert.equal(instance.render(), panel)
+instance.state = wrapper.type.getDerivedStateFromError(new Error('panel render failed'))
+assert.equal(instance.render().props.role, 'alert')
+assert.match(instance.render().props.children, /重新打开/)
+// Render nested components with independent hook slots, as in the desktop VM profile.
+const savedCursor = cursor
+const panelSlot = state.length
+cursor = panelSlot
+state.push({ state: 'idle', mode: { vm: true, status: 'checking', busy: true, targets: [] } })
+visit(panel.type(panel.props))
+const help = nodes.find(x => x.type?.name === 'NocaRepairHelp')
+assert.ok(help)
+const helpSlot = cursor
+visit(help.type(help.props))
+nodes.find(x => x.type === 'button' && String(x.props.children).includes('查看提示词')).props.onClick()
+cursor = helpSlot
+visit(help.type(help.props))
+const preview = nodes.find(x => x.type === 'textarea' && x.props.readOnly)
+const promptSource = readFileSync(new URL('../src/client/noca-repair-prompt.ts', import.meta.url), 'utf8')
+assert.equal(preview.props.value, promptSource.split('`')[1].replace(/\r\n/g, '\n'))
+state.length = panelSlot
+cursor = savedCursor
 desktop.props.onClick()
 const overflow = buttons.filter(x => x !== desktop && x.props['aria-expanded'] === false)
 assert.equal(overflow.length, 3, 'Common, Requirements Analysis and Development offer independent More controls')

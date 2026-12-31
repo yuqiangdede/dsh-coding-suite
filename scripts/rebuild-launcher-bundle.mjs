@@ -10,6 +10,7 @@ import { createRequire } from 'node:module'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { buildActionTables } from './build-action-bundle.mjs'
+import { nocaRepairPrompt } from '../src/client/noca-repair-prompt.ts'
 
 const root = resolve(import.meta.dirname, '..')
 const require = createRequire(import.meta.url)
@@ -147,7 +148,14 @@ for (const [name, file] of [
 ]) {
   const marker = '\t\t//#region lib/types/client/' + name + '.js\n'
   if (!bundle.includes(marker)) bundle = expectReplace(bundle, settingsMarker, marker + '\t\t//#endregion\n' + settingsMarker, name)
-  replaceRegion(name, compile('src/client/' + file, '').replace(/\bcreatePortal\(/g, 'react_dom.createPortal('))
+  let body = compile('src/client/' + file, '').replace(/\bcreatePortal\(/g, 'react_dom.createPortal(')
+  if (name === 'ComputerPanel') {
+    // compile strips imports. Serialize before indentation to preserve the raw prompt.
+    body = 'const nocaRepairPrompt = ' + JSON.stringify(nocaRepairPrompt) + ';\n' +
+      body.replace(/\bcreateElement\(/g, 'react.createElement(')
+        .replace(/extends Component\b/g, 'extends react.Component')
+  }
+  replaceRegion(name, body)
 }
 replaceRegion('Launcher', compile('src/client/Launcher.tsx', 'Launcher_module_css_default'))
 replaceRegion('Settings', compile('src/client/Settings.tsx', 'Settings_module_css_default'))

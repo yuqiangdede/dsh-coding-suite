@@ -5,7 +5,7 @@ import type { LauncherInjected } from './index.ts'
 import { chatEntries, createHistoryReader, recommend, withEvidence } from './contextual-actions.ts'
 import { LAUNCHER_GROUPS, actionsForGroup, defaultLauncherLayout, fittedActionCount, parseLauncherLayout, type GroupId } from './launcher-layout.ts'
 import css from './Launcher.module.css'
-import { ComputerPanel, ComputerProgress } from './ComputerPanel.tsx'
+import { ComputerBoundary, ComputerPanel, ComputerProgress } from './ComputerPanel.tsx'
 type Props = PropsRuntime<'conversation.input.dock'> & PropsLocale<'mattSkillLauncher'> & InjectFace<LauncherInjected>
 
 const ARCHIFY_DIAGRAM_TYPES = [
@@ -445,7 +445,8 @@ export function Launcher({
   const workflow = lastAction && ['execute','bug','review-fix','health-acceptance'].includes(lastAction)
     ? historyGroups[0]?.label : undefined
   return <div ref={rootRef} className={css.root} data-matt-skill-launcher>
-    {computerOpen && <ComputerPanel key={computerSession} session={computerSession} english={english} workflow={workflow}
+    {computerOpen && <ComputerBoundary key={computerSession} english={english}>
+      <ComputerPanel session={computerSession} english={english} workflow={workflow}
       draft={report=>{
         if (!available || commandLock.current || draftStartsWithCommand) { setNotice(t('draftChanged')); return }
         const span = inputActions.captureInsertion()
@@ -453,7 +454,8 @@ export function Launcher({
           setNotice(t('draftChanged')); return
         }
         inputActions.persistDraft()
-      }} />}
+      }} />
+    </ComputerBoundary>}
     {(hasActions || historyGroups.length > 0) && <div className={css.groupToggles}>
       {hasActions && <div className={css.groupControls} role="group" aria-label={t('groupVisibility')}>
         <span className={css.groupToggleLabel}>{t('groupVisibility')}</span>
